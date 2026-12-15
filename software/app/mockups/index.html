@@ -18,7 +18,6 @@
   .tabs a:hover:not([aria-selected="true"]) { background: var(--org-wash); color: var(--ink); }
   [role="tabpanel"][hidden] { display: none; }
   [role="tabpanel"], section.band { scroll-margin-top: 124px; }
-  @media (max-width: 700px) { [role="tabpanel"], section.band { scroll-margin-top: 170px; } }
 
   section.band { padding: var(--s8) 0; border-bottom: 2px solid var(--ink); }
   section.band:last-child { border-bottom: 0; }
@@ -121,8 +120,7 @@
   .viewer iframe { width: 100%; height: 100%; border: 0; display: block; }
 
   /* Engineering tab */
-  .sims { display: grid; gap: var(--s7); margin-top: var(--s6); }
-  .sim { display: grid; gap: var(--s5); padding-bottom: var(--s6); border-bottom: 1px solid var(--rule); }
+  .sim { display: grid; gap: var(--s5); }
   @media (min-width: 960px) { .sim { grid-template-columns: 1.1fr 1fr; align-items: start; } }
   .sim figure { margin: 0; border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; background: #fff; }
   .sim figure img { display: block; width: 100%; height: auto; }
@@ -131,22 +129,29 @@
   .sim .plain { font-size: 20px; margin-top: var(--s3); }
   .sim .result { margin-top: var(--s4); display: flex; gap: var(--s3); align-items: baseline; flex-wrap: wrap; font-size: 18px; }
   .sim .result b { font-size: 34px; font-weight: 700; }
-  .figs3 { display: grid; gap: var(--s3); }
-  @media (min-width: 700px) { .figs3 { grid-template-columns: repeat(3, 1fr); } }
+  .tested { margin-top: var(--s7); padding-top: var(--s6); border-top: 2px solid var(--ink); }
+  .tested h3, .rules-title { font-size: clamp(26px, 2.6vw, 34px); }
+  .tested .sim { margin-top: var(--s5); }
+  .checks { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); max-width: 900px; }
+  .checks li { padding: var(--s4) 0; border-bottom: 1px solid var(--rule); font-size: 19px; }
+  .checks b { font-weight: 700; display: block; font-size: 21px; margin-bottom: 4px; }
+  .rules-title { margin-top: var(--s7); margin-bottom: var(--s4); }
 
   /* App tab */
-  .phones { display: flex; gap: var(--s6); margin-top: var(--s6); overflow-x: auto; padding-bottom: var(--s3); }
-  .phone { flex: none; display: grid; gap: var(--s3); }
-  .phone .frame { width: 312px; height: 640px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; overflow: hidden; position: relative; }
-  .phone iframe { width: 390px; height: 800px; border: 0; transform: scale(0.8); transform-origin: 0 0; }
-  .phone p { font-size: 17px; max-width: 312px; }
-  .phone a { font-weight: 700; }
-  .desk { margin-top: var(--s6); border: 2px solid var(--ink); border-radius: var(--radius); height: 600px; overflow: hidden; background: #fff; }
-  .desk iframe { width: 1440px; height: 900px; border: 0; transform: scale(0.665); transform-origin: 0 0; }
-  @media (max-width: 1000px) { .desk { display: none; } }
-  .principles { margin-top: var(--s6); display: grid; gap: 0; border-top: 2px solid var(--ink); max-width: 900px; }
-  .principles p { padding: var(--s4) 0; border-bottom: 1px solid var(--rule); font-size: 19px; }
-  .principles b { font-weight: 700; }
+  /* App screens: one panel, every screen visible at once (no side scrolling); JS scales each preview to its column */
+  .screens { margin-top: var(--s6); padding: var(--s5); border: 2px solid var(--ink); border-radius: var(--radius); background: var(--bg-2); display: grid; gap: var(--s6); }
+  .phones { display: grid; gap: var(--s5); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 1000px) { .phones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .phone { display: grid; gap: var(--s3); align-content: start; }
+  .phone .frame { border: 2px solid var(--ink); border-radius: 14px; background: #fff; overflow: hidden; aspect-ratio: 390 / 800; }
+  .phone .frame, .desk { position: relative; }
+  .phone iframe, .desk iframe { border: 0; transform-origin: 0 0; display: block; position: absolute; top: 0; left: 0; }
+  .phone iframe { width: 390px; height: 800px; }
+  .phone p { font-size: 16px; }
+  .phone a, .desk-item a { font-weight: 700; }
+  .desk { border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; background: #fff; aspect-ratio: 1440 / 900; }
+  .desk iframe { width: 1440px; height: 900px; }
+  .desk-item p { margin-top: var(--s3); font-size: 17px; }
 
   .problem { display: grid; gap: var(--s6); }
   @media (min-width: 960px) { .problem { grid-template-columns: 1fr 1.15fr; gap: var(--s8); align-items: start; } .problem .gap-chart { margin-top: 0; } }
@@ -154,20 +159,38 @@
   footer.colophon { border-top: 2px solid var(--ink); padding: var(--s6) 0 var(--s7); font-size: 15px; color: var(--ink-2); }
   footer.colophon ol { padding-left: 1.2em; display: grid; gap: 4px; margin: var(--s3) 0 0; }
 
+  .sim-launch { display: none; }
   @media (max-width: 700px) {
     .masthead-meta { display: none; }
-    .tabs { top: 59px; display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
-    .tabs a { padding: 0 var(--s3); font-size: 16px; min-height: 44px; border-bottom: 1px solid var(--rule); }
+    .masthead { position: static; padding: var(--s3) var(--s4); }
+    .wrap { padding: 0 var(--s4); }
+    section.band { padding: var(--s6) 0; }
+    .band .intro { font-size: 19px; }
+    .opening { padding-bottom: var(--s6); }
+    .ficha { margin-bottom: var(--s6); }
+    .timeline { grid-template-columns: 1fr; overflow: visible; }
+    .timeline > div { border-right: 0; border-bottom: 1px solid var(--rule); gap: 4px; }
+    .timeline > div:last-child { border-bottom: 0; }
+    .timeline h3 { font-size: 19px; }
+    .viewer, .viewer + .help { display: none; }
+    .sim-launch { display: grid; gap: var(--s3); margin-top: var(--s5); }
+    .sim-launch img { display: block; width: 100%; height: auto; border-radius: var(--radius); background: #1c1c1c; }
+    .sim-launch .btn { justify-content: center; }
+    .screens { padding: var(--s4); }
+    .phones { grid-template-columns: minmax(0, 300px); justify-content: center; }
+    .desk { display: none; }
+    [role="tabpanel"], section.band { scroll-margin-top: 60px; }
+    .tabs { top: 0; display: grid; grid-template-columns: auto 1fr auto; overflow: visible; }
+    .tabs a { padding: 0 var(--s3); font-size: 15px; min-height: 48px; justify-content: center; text-align: center; }
     .opening { padding: var(--s5) 0 var(--s7); }
     .opening h1 { font-size: 34px; }
     .opening .lede { font-size: 19px; margin-top: var(--s4); }
     .opening .status { font-size: 16px; margin-top: var(--s4); }
     .opening .ctas { margin-top: var(--s5); }
-    .ficha dl { grid-template-columns: 1fr 1fr; }
-    .ficha div { border-right: 0; }
-    .ficha div:nth-child(odd) { border-right: 1px solid var(--rule); }
+    .ficha dl { grid-template-columns: 1fr; }
+    .ficha div { border-right: 0; border-bottom: 1px solid var(--rule); grid-template-columns: 7em 1fr; gap: var(--s3); align-items: baseline; padding: var(--s3) var(--s4); }
     .ficha div:nth-last-child(-n+3) { border-bottom: 1px solid var(--rule); }
-    .ficha div:nth-last-child(-n+2) { border-bottom: 0; }
+    .ficha div:last-child { border-bottom: 0; }
     .steps > li { grid-template-columns: 44px 1fr; }
     .steps > li::before { font-size: 32px; }
     .facts p { grid-template-columns: 1fr; gap: 2px; }
@@ -186,8 +209,7 @@
 </header>
 <nav class="tabs" role="tablist" aria-label="Secciones">
   <a href="#proyecto" role="tab" id="tab-proyecto" aria-controls="proyecto" aria-selected="true">El proyecto</a>
-  <a href="#dispositivo" role="tab" id="tab-dispositivo" aria-controls="dispositivo" aria-selected="false">Dispositivo 3D (v20)</a>
-  <a href="#ingenieria" role="tab" id="tab-ingenieria" aria-controls="ingenieria" aria-selected="false">Simulaciones de ingeniería</a>
+  <a href="#dispositivo" role="tab" id="tab-dispositivo" aria-controls="dispositivo" aria-selected="false">La máquina en 3D</a>
   <a href="#app" role="tab" id="tab-app" aria-controls="app" aria-selected="false">La app</a>
 </nav>
 
@@ -324,15 +346,12 @@
       <h2 id="t-estado">Dónde estamos hoy</h2>
       <p class="intro">Actualizado al 14 de diciembre de 2026. Todavía no hay una máquina construida: el diseño está terminado y simulado, y las piezas se compran por etapas.</p>
       <ul class="progress">
-        <li><span class="stamp">Hecho</span><span>Diseño del dispositivo, versión 20, con modelo 3D interactivo.<span class="when">v20 del 26 nov 2026 · 49 decisiones registradas al 14 dic</span></span></li>
-        <li><span class="stamp">Hecho</span><span>Simulaciones de resistencia y de movimiento de la compuerta, y cálculo de tolerancias.<span class="when">26 nov 2026 · ver «Simulaciones de ingeniería»</span></span></li>
+        <li><span class="stamp">Hecho</span><span>Diseño de la máquina (versión 20), con modelo 3D y la compuerta probada en simulaciones.<span class="when">26 nov 2026 · ver «La máquina en 3D»</span></span></li>
         <li><span class="stamp">Hecho</span><span>Lista de materiales cotizada con precios reales de tiendas locales y de importación.<span class="when">14 dic 2026</span></span></li>
-        <li><span class="stamp pending">En curso</span><span>Compra de la balanza, la identificación por QR y la estación de aceite: lo mínimo para medir.<span class="when">Semana del 14 dic</span></span></li>
-        <li><span class="stamp pending">En curso</span><span>App: investigación, decisiones y maquetas.<span class="when">Dic 2026 · ver «La app»</span></span></li>
-        <li><span class="stamp pending">Pendiente</span><span>Decidir si se construye la compuerta: taller con soldadura TIG en enero, edificio confirmado y respuesta escrita de la Fundación.<span class="when">21 dic 2026</span></span></li>
-        <li><span class="stamp pending">Pendiente</span><span>Probar cada parte por separado: balanza, registro, cámara y sensor de aceite.<span class="when">Antes del 31 dic 2026</span></span></li>
-        <li><span class="stamp pending">Pendiente</span><span>Acuerdo con el consorcio del edificio y con el área de la Ciudad que recolecta los orgánicos.<span class="when">Antes de la instalación</span></span></li>
-        <li><span class="stamp pending">Pendiente</span><span>Entrenar el modelo de IA con fotos propias.<span class="when">Dic 2026 – mar 2027</span></span></li>
+        <li><span class="stamp pending">En curso</span><span>Compra de las primeras piezas: la balanza, el lector de QR y la estación de aceite.<span class="when">Semana del 14 dic</span></span></li>
+        <li><span class="stamp pending">En curso</span><span>App: maquetas listas para mostrar.<span class="when">Dic 2026 · ver «La app»</span></span></li>
+        <li><span class="stamp pending">Pendiente</span><span>Decidir si se construye la compuerta: depende de conseguir taller, edificio y el visto bueno de la Fundación.<span class="when">21 dic 2026</span></span></li>
+        <li><span class="stamp pending">Pendiente</span><span>Probar cada parte por separado, firmar el acuerdo con el edificio y entrenar la IA con fotos propias.<span class="when">Dic 2026 – mar 2027</span></span></li>
       </ul>
       <details class="tech" style="margin-top:var(--s5)"><summary>Presupuesto y compras</summary><div class="body">
         <table>
@@ -384,104 +403,40 @@
 <!-- ================= DISPOSITIVO ================= -->
 <section id="dispositivo" role="tabpanel" aria-labelledby="tab-dispositivo" hidden>
   <div class="wrap" style="padding-top:var(--s6); padding-bottom:var(--s7)">
-    <h2 style="font-size:clamp(30px,3.4vw,44px)">La máquina, versión 20</h2>
-    <p class="intro" style="font-size:20px;max-width:64ch;margin-top:var(--s3)">Simulá una entrega de restos de comida o de aceite y seguí, paso a paso, cómo la máquina la pesa y la revisa. También podés recorrer sus partes y desarmarla. Arrastrá el modelo para girarlo.</p>
-    <div class="viewer"><iframe id="model" src="simulacion.html?embed" title="Simulador de una entrega con el modelo 3D de BioCiclo, versión 20" loading="lazy"></iframe></div>
-    <p class="help" style="margin-top:var(--s2);font-size:16px"><a href="simulacion.html">Abrir el simulador en pantalla completa</a></p>
-    <details class="tech" style="margin-top:var(--s4)"><summary>Qué es y qué no es este modelo</summary><div class="body">
-      <p>Es un modelo visual para revisar distribución y holguras, no un plano para cortar piezas. El simulador usa el mismo archivo de ingeniería (<code>hardware/robot/mechanical/3d/device-model.html</code>) y le pone encima una guía en castellano; los números de cada paso son los que calcula el modelo. Incluye un control de choques entre partes pesadas y fijas (<code>__bioClash()</code> en la consola): 0 contactos a menos de 3 mm con la compuerta cerrada.</p>
-      <p>Cuerpo de taller: inoxidable 304 de 1 mm donde toca el residuo, base de chapa galvanizada plegada, marcos de caño de acero soldado. Cuatro módulos que se separan: base, cabezal, mástil de cámara y torre de aceite.</p>
-    </div></details>
-  </div>
-</section>
-
-<!-- ================= INGENIERÍA ================= -->
-<section id="ingenieria" role="tabpanel" aria-labelledby="tab-ingenieria" hidden>
-  <div class="wrap" style="padding-top:var(--s6); padding-bottom:var(--s7)">
-    <h2 style="font-size:clamp(30px,3.4vw,44px);max-width:24ch">Antes de cortar el metal, probamos la compuerta en la computadora.</h2>
-    <p class="intro" style="font-size:20px;max-width:64ch;margin-top:var(--s3)">Las piezas de acero inoxidable se hacen una sola vez. Por eso simulamos qué pasa si alguien tira la bolsa de golpe, si se apoya encima o si la compuerta se abre llena.</p>
-
-    <div class="sims">
-      <article class="sim">
-        <figure><img src="../../../hardware/robot/analysis/sim/v20_S1_drop.gif" alt="Animación: una carga cae sobre la compuerta cerrada y la traba no se mueve" loading="lazy"><figcaption>Simulación de dinámica (MuJoCo), v20: 3,5 kg caen desde 15 cm.</figcaption></figure>
-        <div>
-          <h3>Si alguien tira la bolsa de golpe</h3>
-          <p class="plain">3,5 kg cayendo desde 15 cm sobre la compuerta cerrada, con el motor suelto. La traba no se abre.</p>
-          <p class="result"><b>0,06 mm</b><span>se mueve la traba</span></p>
-          <details class="tech"><summary>Comparación con el diseño anterior</summary><div class="body">
-            <table>
-              <thead><tr><th>Diseño</th><th>Caída de 3,5 kg</th><th>Fuerza en bielas</th></tr></thead>
-              <tbody>
-                <tr><td>v16, manivela 11 mm</td><td>Aguanta, pero rebota 4,7 mm: a 1,1 mm de destrabarse</td><td>pico 27,4 kN</td></tr>
-                <tr><td>v18+, manivela 27 mm</td><td>Firme (0,01 mm en v18; 0,06 mm en v20)</td><td>pico 7,0 kN</td></tr>
-              </tbody>
-            </table>
-            <p>Por este resultado se cambió a la manivela de 27 mm con actuador de 150 mm (decisión 33).</p>
-          </div></details>
-        </div>
-      </article>
-
-      <article class="sim">
-        <figure><img src="../../../hardware/robot/analysis/sim/v20_S2_push.gif" alt="Animación: una fuerza empuja el borde de una tapa y la compuerta sigue cerrada" loading="lazy"><figcaption>MuJoCo, v20: 196 N (20 kg) sobre el borde de una sola tapa.</figcaption></figure>
-        <div>
-          <h3>Si alguien se apoya encima</h3>
-          <p class="plain">Una persona apoya 20 kg sobre el borde de una de las tapas. La compuerta sigue cerrada y el peso va al tope, no al motor.</p>
-          <p class="result"><b>20 kg</b><span>de apoyo sin destrabarse</span></p>
-          <details class="tech"><summary>Detalle técnico</summary><div class="body">
-            <p>Traba sobre centro: con la compuerta cerrada, la carga empuja el yugo contra un tope ajustable. El firmware además avisa si hay más de 10 kg durante 0,5 s y bloquea el «listo» (decisión 30).</p>
-          </div></details>
-        </div>
-      </article>
-
-      <article class="sim">
-        <figure><img src="../../../hardware/robot/analysis/sim/v20_S3_cycle.gif" alt="Animación del ciclo completo: la compuerta se abre, caen los residuos y vuelve a cerrarse" loading="lazy"><figcaption>MuJoCo, v20: ciclo completo con 3,5 kg de residuos.</figcaption></figure>
-        <div>
-          <h3>El ciclo completo</h3>
-          <p class="plain">Se abre, cae todo y vuelve a trabarse sola. No quedan restos sobre las tapas.</p>
-          <p class="result"><b>6,9 s</b><span>para abrir, con ≤ 180 N de fuerza del motor</span></p>
-          <details class="tech"><summary>Detalle técnico</summary><div class="body">
-            <p>Actuador a 20 mm/s. La simulación mostró que sin topes de apertura la compuerta pasaba su punto muerto y se trababa a 400 N; con un tope de fin de carrera y amortiguadores a 87° cicla limpio (decisión 32).</p>
-          </div></details>
-        </div>
-      </article>
-
-      <article class="sim">
-        <div class="figs3">
-          <figure><img src="../../../hardware/robot/analysis/sim/fea_v20_stress.png" alt="Mapa de tensiones de una tapa" loading="lazy"><figcaption>Tensiones (FEA)</figcaption></figure>
-          <figure><img src="../../../hardware/robot/analysis/sim/fea_v20_deformed.png" alt="Forma deformada de las tapas bajo carga, exagerada" loading="lazy"><figcaption>Deformación, exagerada</figcaption></figure>
-          <figure><img src="../../../hardware/robot/analysis/sim/fea_v20_far_corner.png" alt="Hundimiento de la esquina lejana bajo una mano de 10 kg" loading="lazy"><figcaption>Esquina lejana</figcaption></figure>
-        </div>
-        <div>
-          <h3>Qué tan fuerte es cada tapa</h3>
-          <p class="plain">Cada tapa es una caja cerrada de acero inoxidable. Una mano que empuja con 10 kg la hunde menos de 2 mm, y vuelve a su lugar.</p>
-          <p class="result"><b>13×</b><span>más resistente de lo necesario con 10 kg de apoyo</span></p>
-          <details class="tech"><summary>Resultados por caso (elementos finitos)</summary><div class="body">
-            <table>
-              <thead><tr><th>Caso</th><th class="r">Factor de seguridad</th></tr></thead>
-              <tbody>
-                <tr><td>Entrega normal, 3,5 kg repartidos</td><td class="r">34,5</td></tr>
-                <tr><td>Mano de 10 kg sobre la unión</td><td class="r">13,0</td></tr>
-                <tr><td>Apoyo de 20 kg sobre la unión</td><td class="r">7,2</td></tr>
-                <tr><td>Abuso: 20 kg sobre el borde de una sola tapa</td><td class="r">3,8</td></tr>
-              </tbody>
-            </table>
-            <p>Modelo de placas con PyNite. La versión con tapas atornilladas con abrazaderas daba factor 0,9 en uso normal: por eso las tapas se sueldan al tubo en toda su longitud (decisión 32) y desde v20 llevan una chapa inferior que las cierra como caja (decisión 35). La rigidez de la cadena de traba (10,8 kN/mm) es una suposición.</p>
-          </div></details>
-        </div>
-      </article>
-
-      <article class="sim">
-        <figure><img src="../../../hardware/robot/analysis/stackup/seam_gap_v11_hist.png" alt="Histograma de la separación entre tapas en 200.000 armados simulados" loading="lazy"><figcaption>Monte Carlo: separación entre tapas en 200.000 armados (v11).</figcaption></figure>
-        <div>
-          <h3>Que las piezas encajen aunque el taller no sea perfecto</h3>
-          <p class="plain">Ninguna pieza sale exactamente a medida. Simulamos 200.000 máquinas armadas con errores al azar para ver si alguna parte que se pesa podría rozar con una fija.</p>
-          <p class="result"><b>200.000</b><span>armados simulados; todas las holguras pasan en el peor caso</span></p>
-          <details class="tech"><summary>Detalle técnico</summary><div class="body">
-            <p>Cadenas de tolerancias por peor caso, RSS y Monte Carlo con tolerancias de taller supuestas. Unión entre tapas 1,2–4,8 mm en el peor caso (especificación 0,8–5 mm); separación tapa–extremo ≥ 3,65 mm; tubo–camisa ≥ 3,2 mm. La mayor fuente de variación es la distorsión por soldadura (≈ 70 %), por eso las pestañas se ajustan con un calibre contra los tubos (decisión 21).</p>
-          </div></details>
-        </div>
-      </article>
+    <h2 style="font-size:clamp(30px,3.4vw,44px)">La máquina en 3D</h2>
+    <p class="intro" style="font-size:20px;max-width:64ch;margin-top:var(--s3)">Elegí qué traés, apretá «Empezar» y mirá, paso a paso, cómo la máquina lo pesa y lo revisa. Es la versión 20 del diseño: todavía no está construida.</p>
+    <div class="sim-launch">
+      <img src="assets/maquina-v20.png" width="760" height="630" alt="Modelo 3D de la máquina BioCiclo versión 20" loading="lazy">
+      <a class="btn" href="simulacion.html">Abrir el simulador</a>
+      <p class="help" style="font-size:16px">Se abre en pantalla completa. Para volver, usá la flecha de atrás.</p>
     </div>
+    <div class="viewer"><iframe id="model" data-src="simulacion.html?embed" title="Simulador de una entrega con el modelo 3D de BioCiclo, versión 20" loading="lazy"></iframe></div>
+    <p class="help" style="margin-top:var(--s2);font-size:16px"><a href="simulacion.html">Abrir el simulador en pantalla completa</a></p>
+<details class="tech" style="margin-top:var(--s4)"><summary>Qué es y qué no es este modelo</summary><div class="body">
+      <p>Es un modelo para revisar cómo se acomodan las partes, no un plano para cortar piezas. El simulador usa el mismo archivo de ingeniería (<code>hardware/robot/mechanical/3d/device-model.html</code>); los números de cada paso los calcula el modelo.</p>
+      <p>Cuerpo: acero inoxidable 304 de 1 mm donde toca el residuo, base de chapa galvanizada, marcos de caño soldado. Se separa en cuatro módulos para transportarla.</p>
+    </div></details>
+
+    <section class="tested" id="ingenieria" aria-labelledby="t-tested">
+      <h3 id="t-tested">Lo que ya probamos en la computadora</h3>
+      <p class="intro" style="margin-top:var(--s2)">Todavía no tenemos los materiales, así que la compuerta la probamos con simulaciones. Cuando lleguen las piezas, cada resultado se vuelve a medir en la máquina real.</p>
+      <div class="sim">
+        <figure><img src="../../../hardware/robot/analysis/sim/v20_S3_cycle.gif" alt="Animación: la compuerta se abre, caen los residuos y vuelve a cerrarse" loading="lazy"><figcaption>Simulación del ciclo completo con 3,5 kg de residuos.</figcaption></figure>
+        <ul class="checks">
+          <li><b>Se abre y se cierra sola.</b>Todo cae a la bolsa y la compuerta vuelve a trabarse en unos 7 segundos.</li>
+          <li><b>No se abre si la golpean o se apoyan.</b>Ni con una bolsa de 3,5 kg tirada desde 15 cm, ni con 20 kg apoyados sobre un borde.</li>
+          <li><b>Encaja aunque el taller no sea perfecto.</b>Probamos 200.000 armados con errores al azar: en ninguno se tocan las piezas.</li>
+        </ul>
+      </div>
+      <details class="tech" style="margin-top:var(--s5)"><summary>Detalle técnico de las simulaciones</summary><div class="body">
+        <ul>
+          <li>Dinámica (MuJoCo, v20): ciclo de 6,9 s con ≤ 180 N del actuador. Caída de 3,5 kg desde 15 cm con el motor suelto: la traba se mueve 0,06 mm. La manivela de 11 mm de v16 rebotaba 4,7 mm y quedaba a 1,1 mm de destrabarse; por eso se pasó a 27 mm (decisión 33).</li>
+          <li>Apoyo de 196 N (20 kg) en el borde de una tapa: la traba sobre centro manda la carga a un tope ajustable, no al actuador. El firmware bloquea el «listo» si hay más de 10 kg durante 0,5 s (decisión 30).</li>
+          <li>Resistencia de las tapas (elementos finitos, PyNite): factor de seguridad 34,5 con una entrega normal, 13,0 con una mano de 10 kg, 7,2 con 20 kg y 3,8 con 20 kg sobre el borde de una sola tapa. La rigidez de la cadena de traba (10,8 kN/mm) es una suposición.</li>
+          <li>Tolerancias (peor caso, RSS y Monte Carlo con tolerancias de taller supuestas): unión entre tapas 1,2–4,8 mm (especificación 0,8–5 mm). La mayor fuente de variación es la distorsión por soldadura (≈ 70 %), por eso las pestañas se ajustan con un calibre (decisión 21).</li>
+        </ul>
+      </div></details>
+    </section>
   </div>
 </section>
 
@@ -491,23 +446,30 @@
     <h2 style="font-size:clamp(30px,3.4vw,44px);max-width:22ch">La app: cada hogar ve lo que midió la máquina.</h2>
     <p class="intro" style="font-size:20px;max-width:64ch;margin-top:var(--s3)">Pensada para que la use cualquier vecino, también las personas mayores: letra grande, una cosa por pantalla y palabras en lugar de íconos sueltos. Estas son maquetas con datos inventados.</p>
 
+    <div class="screens">
     <div class="phones">
-      <div class="phone"><div class="frame"><iframe src="hogar.html?fase=b" title="Maqueta: inicio del hogar en la fase B" loading="lazy" tabindex="-1"></iframe></div><p><b>Fase B.</b> El resultado de la semana escrito como una frase, la meta del edificio y los puntos. <a href="hogar.html?fase=b">Abrir</a></p></div>
-      <div class="phone"><div class="frame"><iframe src="hogar.html?fase=a" title="Maqueta: inicio del hogar en la fase A" loading="lazy" tabindex="-1"></iframe></div><p><b>Fase A.</b> Solo «entrega registrada»: ningún número llega al hogar hasta el 22 de marzo. <a href="hogar.html?fase=a">Abrir</a></p></div>
-      <div class="phone"><div class="frame"><iframe src="login.html" title="Maqueta: ingreso con usuario y clave" loading="lazy" tabindex="-1"></iframe></div><p><b>Ingreso.</b> Usuario y clave de la tarjeta que el equipo entrega en la puerta. Sin DNI. <a href="login.html">Abrir</a></p></div>
-      <div class="phone"><div class="frame"><iframe src="operador-movil.html" title="Maqueta: visitas del voluntario en el celular" loading="lazy" tabindex="-1"></iframe></div><p><b>Voluntarios.</b> Visitas del día, qué decirle a cada hogar y el registro de hogares nuevos. <a href="operador-movil.html">Abrir</a></p></div>
+      <div class="phone"><div class="frame"><iframe src="hogar.html?fase=b" title="Maqueta: inicio del hogar en la fase B" loading="lazy" tabindex="-1" scrolling="no"></iframe></div><p><b>Fase B.</b> El resultado de la semana escrito como una frase, la meta del edificio y los puntos. <a href="hogar.html?fase=b">Abrir</a></p></div>
+      <div class="phone"><div class="frame"><iframe src="hogar.html?fase=a" title="Maqueta: inicio del hogar en la fase A" loading="lazy" tabindex="-1" scrolling="no"></iframe></div><p><b>Fase A.</b> Solo «entrega registrada»: ningún número llega al hogar hasta el 22 de marzo. <a href="hogar.html?fase=a">Abrir</a></p></div>
+      <div class="phone"><div class="frame"><iframe src="login.html" title="Maqueta: ingreso con usuario y clave" loading="lazy" tabindex="-1" scrolling="no"></iframe></div><p><b>Ingreso.</b> Usuario y clave de la tarjeta que el equipo entrega en la puerta. Sin DNI. <a href="login.html">Abrir</a></p></div>
+      <div class="phone"><div class="frame"><iframe src="operador-movil.html" title="Maqueta: visitas del voluntario en el celular" loading="lazy" tabindex="-1" scrolling="no"></iframe></div><p><b>Voluntarios.</b> Visitas del día, qué decirle a cada hogar y el registro de hogares nuevos. <a href="operador-movil.html">Abrir</a></p></div>
     </div>
 
-    <div class="desk"><iframe src="operador.html" title="Maqueta: consola del equipo para revisar entregas" loading="lazy" tabindex="-1"></iframe></div>
-    <p style="margin-top:var(--s3);font-size:17px"><b>Consola del equipo.</b> Las entregas «en revisión» con su foto, lo que vio la IA y dos botones para decidir. <a href="operador.html">Abrir</a></p>
-
-    <div class="principles">
-      <p><b>Comparar sin humillar.</b> Mostrar el promedio del edificio solo hace que los que separan mucho bajen. Con un elogio explícito, no bajan (Schultz y otros, 2007). Por eso no hay ranking: hay una meta común y un «gracias».</p>
-      <p><b>Medido, no declarado.</b> Cada número viene de la balanza y la cámara. Si algo está en revisión, la app lo dice y explica por qué.</p>
-      <p><b>Datos personales mínimos.</b> Usuario y clave, sin DNI. Consentimiento leído en persona (Ley 25.326). Las fotos solo las ve el equipo.</p>
+    <div class="desk-item">
+    <div class="desk"><iframe src="operador.html" title="Maqueta: consola del equipo para revisar entregas" loading="lazy" tabindex="-1" scrolling="no"></iframe></div>
+    <p><b>Consola del equipo.</b> Las entregas «en revisión» con su foto, lo que vio la IA y dos botones para decidir. <a href="operador.html">Abrir</a></p>
     </div>
+    </div>
+
+    <h3 class="rules-title">Tres reglas de la app</h3>
+    <ul class="checks">
+      <li><b>No hay ranking entre vecinos.</b>Cada hogar ve lo suyo y la meta de todo el edificio. A quien separa bien se le agradece; a nadie se lo señala.</li>
+      <li><b>Los números los pone la máquina.</b>Nadie los carga a mano. Si una entrega queda en revisión, la app avisa y dice por qué.</li>
+      <li><b>Pedimos lo mínimo.</b>Usuario y clave, sin DNI. Las fotos de las entregas solo las ve el equipo.</li>
+    </ul>
     <details class="tech" style="margin-top:var(--s5)"><summary>Detalle técnico de la app</summary><div class="body">
       <ul>
+        <li>Por qué no hay ranking: si solo se muestra el promedio del edificio, los que separan mucho empiezan a separar menos; con un agradecimiento explícito, no bajan (Schultz y otros, 2007).</li>
+        <li>Consentimiento leído en persona al registrar el hogar, según la Ley 25.326 de protección de datos personales.</li>
         <li>Una sola aplicación web adaptable (celular y computadora) sobre Supabase: Postgres, autenticación y seguridad por fila, para que cada hogar vea solo sus datos.</li>
         <li>El dispositivo solo puede agregar entregas; los puntos se calculan en el servidor y cada corrección del equipo queda registrada con autor y motivo.</li>
         <li>Claves con hash Argon2id o bcrypt, límite de intentos y el mismo mensaje para usuario o clave incorrectos.</li>
@@ -522,7 +484,7 @@
   function show(id) {
     if (!document.getElementById(id) || !tabs.some(t => t.getAttribute('aria-controls') === id)) {
       const el = document.getElementById(id);
-      if (el) { show('proyecto'); el.scrollIntoView(); }
+      if (el) { const panel = el.closest('[role="tabpanel"]'); show(panel ? panel.id : 'proyecto'); requestAnimationFrame(() => requestAnimationFrame(() => el.scrollIntoView())); }
       return;
     }
     tabs.forEach(t => {
@@ -535,6 +497,17 @@
   }
   window.addEventListener('hashchange', () => show(location.hash.slice(1) || 'proyecto'));
   show(location.hash.slice(1) || 'proyecto');
+  // The embedded simulator is only loaded on wider screens; phones get a button to open it full screen.
+  const model = document.getElementById('model');
+  const wide = matchMedia('(min-width: 701px)');
+  const loadModel = () => { if (wide.matches && !model.src) model.src = model.dataset.src; };
+  loadModel(); wide.addEventListener('change', loadModel);
+  // Scale each app preview to the width of its frame, so all screens fit in one panel.
+  const fit = new ResizeObserver(entries => entries.forEach(({ target }) => {
+    const f = target.querySelector('iframe');
+    f.style.transform = `scale(${target.clientWidth / parseInt(getComputedStyle(f).width)})`;
+  }));
+  document.querySelectorAll('.phone .frame, .desk').forEach(el => fit.observe(el));
   tabs.forEach((t, i) => t.addEventListener('keydown', e => {
     const n = { ArrowRight: i + 1, ArrowLeft: i - 1 }[e.key];
     if (n === undefined) return;

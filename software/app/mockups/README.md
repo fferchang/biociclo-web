@@ -24,3 +24,12 @@ python -m http.server 8770
 
 then open http://localhost:8770/software/app/mockups/ (or use the "app-mockups" entry in `.claude/launch.json`).
 Fonts (Alegreya, Alegreya Sans) and three.js load from the internet.
+
+## Published copy
+
+Live at **https://fferchang.github.io/biociclo-web/** (GitHub Pages, public repo `fferchang/biociclo-web`, decision 52).
+It holds only the site: this folder plus the files it uses from `hardware/` (the v20 model
+`hardware/robot/mechanical/3d/device-model.html`, the simulation images in `hardware/robot/analysis/sim/`
+and `hardware/robot/analysis/stackup/seam_gap_v11_hist.png`), at the same paths, with a root `index.html`
+that redirects here. To update it, copy the changed files into a clone of `biociclo-web` at the same paths
+and push to `main`; Pages redeploys in about a minute. Never copy anything else from this repo there.
