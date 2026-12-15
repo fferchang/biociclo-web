@@ -1,10 +1,11 @@
 /* BioCiclo mock-ups — shared tokens and components.
    World (style C, chosen 14 Dec 2026): public signage. White ground, black type,
-   flat colour signs: green for organics, amber for used oil. One typeface,
+   flat colour signs: green for organics, amber for used oil. Greens taken from the
+   BioCiclo logo (15 Dec 2026; redrawn in assets/logo*.svg), wordmark in Poppins. One typeface,
    Atkinson Hyperlegible, drawn for readers with low vision.
    Household side: white. Team side: pale grey-green, so the two never get confused. */
 
-@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Poppins:wght@600&display=swap");
 
 :root {
   --ink: #111111;
@@ -16,8 +17,11 @@
   --team: #eef2f0;            /* team side ground */
   --team-2: #dfe6e2;
 
-  --org: #00704a;             /* organics sign green; also the one accent */
-  --org-wash: #e8f3ee;
+  --org: #1f6b36;             /* organics sign green, from the logo; also the one accent. White on it 6.5:1 */
+  --org-wash: #e9f2ea;
+  --brand-dark: #1d5e30;      /* logo: ring and "Bio" */
+  --brand: #38913a;           /* logo: "Ciclo"; large text only (4:1 on white) */
+  --leaf: #7dc243;            /* logo: leaf; decoration only, never text */
   --oil: #e8a317;             /* used-oil sign amber; ink text on it */
   --oil-wash: #fdf3dc;
   --review: #fff3cd;          /* "en revisión" highlight */
@@ -71,9 +75,13 @@ p { margin: 0; }
   border-bottom: 4px solid var(--ink);
   background: var(--bg);
 }
-.wordmark { font-weight: 700; font-size: 24px; letter-spacing: -0.01em; text-decoration: none; display: inline-flex; align-items: center; }
-.wordmark::before { content: ""; width: 14px; height: 22px; background: linear-gradient(var(--org) 0 50%, var(--oil) 50% 100%); flex: none; margin-right: 8px; }
-.wordmark b { font-weight: 700; color: var(--ink); }
+.wordmark { font: 600 24px/1 Poppins, var(--sans); letter-spacing: -0.01em; text-decoration: none; display: inline-flex; align-items: center; color: var(--brand-dark); }
+.wordmark::before { content: ""; width: 1.3em; height: 1.3em; margin-right: 0.3em; flex: none; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Cpath d=%22M36.67 23.88A15 15 0 1 1 25.12 12.33%22 fill=%22none%22 stroke=%22%231d5e30%22 stroke-width=%226.5%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M29.5 19.5C29 10 35.5 4.2 45.5 3.5C45.2 13.5 39.5 19.6 29.5 19.5Z%22 fill=%22%237dc243%22/%3E%3Cpath d=%22M29.5 19.5C34.5 14.5 39.5 9 45.5 3.5C45.2 13.5 39.5 19.6 29.5 19.5Z%22 fill=%22%2338913a%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.wordmark b { font-weight: 600; color: var(--brand); }
+/* Logo on a dark ground: white ring and "Bio", leaf-green "Ciclo" */
+.wordmark.on-dark { color: #fff; }
+.wordmark.on-dark b { color: var(--leaf); }
+.wordmark.on-dark::before { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Cpath d=%22M36.67 23.88A15 15 0 1 1 25.12 12.33%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%226.5%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M29.5 19.5C29 10 35.5 4.2 45.5 3.5C45.2 13.5 39.5 19.6 29.5 19.5Z%22 fill=%22%237dc243%22/%3E%3Cpath d=%22M29.5 19.5C34.5 14.5 39.5 9 45.5 3.5C45.2 13.5 39.5 19.6 29.5 19.5Z%22 fill=%22%23a8db7c%22/%3E%3C/svg%3E"); }
 .masthead-meta { font-size: 16px; color: var(--ink-2); text-align: right; }
 
 /* Buttons: black, big, softly rounded like a sign panel */

@@ -12,8 +12,9 @@ Static HTML/CSS, Spanish. Data in the app mock-ups is invented and labelled as s
 | `operador-movil.html` | Volunteer view on a phone: today's visits, device alert, household registration |
 | `assets/maquina-v20.png` | Still of the v20 3D model (cropped screenshot of `hardware/robot/mechanical/3d/device-model.html`) for the landing's first screen |
 | `simulacion.html` | Spanish guided simulator: drives the v20 model (`hardware/robot/mechanical/3d/device-model.html`) step by step; embedded in the landing's 3D tab |
+| `assets/logo.svg`, `logo-symbol.svg`, `logo-on-dark.svg` | BioCiclo logo redrawn from the team's image (option O48); the symbol is also the tab icon |
 | `estilos/` | The four style samples (A–D) compared on 14 Dec 2026; C was chosen |
-| `base.css` | Shared tokens and components (style C: signage colours, Atkinson Hyperlegible, signs, status marks) |
+| `base.css` | Shared tokens and components (style C: signage colours with the logo's greens, Atkinson Hyperlegible, Poppins wordmark, signs, status marks) |
 
 **Preview.** The landing page reads images from `hardware/robot/analysis/` and embeds
 `hardware/robot/mechanical/3d/device-model.html`, so serve the **repo root**:
