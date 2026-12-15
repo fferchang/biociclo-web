@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BioCiclo · Medimos lo que cada hogar separa</title>
+<meta name="description" content="BioCiclo pesa, fotografía y verifica cada entrega de residuos orgánicos y aceite usado de un edificio, y le muestra a cada hogar cuánto separó. Piloto en CABA, marzo–abril 2027.">
+<link rel="stylesheet" href="base.css">
+<style>
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--s5); }
+  .masthead { position: sticky; top: 0; z-index: 5; background: var(--canary); flex-wrap: wrap; }
+  .masthead .wordmark { font-size: 28px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; overflow-x: auto; border-bottom: 4px solid var(--ink); background: var(--bg-2); position: sticky; top: 61px; z-index: 4; }
+  .tabs a { flex: none; display: flex; align-items: center; min-height: 52px; padding: 0 var(--s5); font-weight: 700; font-size: 17px; text-decoration: none; border-right: 1px solid var(--rule); }
+  .tabs a[aria-selected="true"] { background: var(--ink); color: #fff; }
+  .tabs a:hover:not([aria-selected="true"]) { background: var(--org-wash); color: var(--ink); }
+  [role="tabpanel"][hidden] { display: none; }
+  [role="tabpanel"], section.band { scroll-margin-top: 124px; }
+  @media (max-width: 700px) { [role="tabpanel"], section.band { scroll-margin-top: 170px; } }
+
+  section.band { padding: var(--s8) 0; border-bottom: 2px solid var(--ink); }
+  section.band:last-child { border-bottom: 0; }
+  .band h2 { font-size: clamp(30px, 3.4vw, 44px); max-width: 22ch; }
+  .band .intro { font-size: 21px; max-width: 58ch; margin-top: var(--s4); }
+  .two { display: grid; gap: var(--s7); }
+  @media (min-width: 960px) { .two { grid-template-columns: 1.25fr 1fr; gap: var(--s8); } }
+
+  /* Opening */
+  .opening { padding: var(--s6) 0 var(--s8); }
+  .opening h1 { font-size: clamp(36px, 3.9vw, 54px); line-height: 1.08; max-width: 20ch; letter-spacing: -0.02em; }
+  .opening .lede { font-size: clamp(20px, 1.7vw, 23px); max-width: 52ch; margin-top: var(--s5); }
+  .opening .status { margin-top: var(--s5); display: flex; gap: var(--s3); align-items: flex-start; max-width: 60ch; font-size: 18px; }
+  .opening .status .stamp { margin-top: 2px; }
+  .opening .ctas { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s6); }
+
+  /* The machine, pasted on the notice like a photo */
+  .machine { margin: 0; align-self: start; }
+  .machine a { display: block; background: #1c1c1c; border-radius: var(--radius); overflow: hidden; }
+  .machine img { display: block; width: 100%; height: auto; }
+  .machine figcaption { font-size: 15px; color: var(--ink-2); margin-top: var(--s2); display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
+  .machine figcaption a { border: 0; background: none; display: inline; font-weight: 700; color: var(--ink); }
+
+  /* Fact sheet: the notice's header strip */
+  .ficha { border: 2px solid var(--ink); background: var(--bg); margin-bottom: var(--s8); }
+  .ficha h2 { font-size: 22px; padding: var(--s3) var(--s4); background: var(--org); color: #fff; max-width: none; }
+  .ficha dl { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .ficha div { display: grid; gap: 2px; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--rule); border-right: 1px solid var(--rule); font-size: 17px; }
+  .ficha div:nth-child(3n) { border-right: 0; }
+  .ficha div:nth-last-child(-n+3) { border-bottom: 0; }
+    .ficha dt { color: var(--ink-2); font-size: 15px; }
+  .ficha dd { margin: 0; font-weight: 700; }
+
+  /* Declared vs measured: the signature comparison */
+  .gap-chart { margin-top: var(--s6); display: grid; gap: var(--s4); max-width: 760px; }
+  .gap-row { display: grid; gap: 6px; }
+  .gap-row .label { display: flex; justify-content: space-between; gap: var(--s4); font-size: 18px; }
+  .gap-row .label b { font-size: 30px; font-weight: 700; white-space: nowrap; }
+  .gap-row .track { height: 30px; background: #e4e4e4; position: relative; }
+  .gap-row .track i { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+  .gap-row.measured .track i { background: var(--stamp); }
+  .gap-row.measured b { color: var(--stamp); }
+  .source { font-size: 15px; color: var(--ink-2); }
+
+  .facts { display: grid; gap: 0; margin-top: var(--s6); border-top: 2px solid var(--ink); }
+  .facts p { display: grid; grid-template-columns: 7.5em 1fr; gap: var(--s4); padding: var(--s4) 0; border-bottom: 1px solid var(--rule); font-size: 18px; align-items: baseline; }
+  .facts p b { justify-self: start; font-size: 28px; font-weight: 700; line-height: 1; padding: 8px 12px 6px; background: var(--ink); color: var(--canary); letter-spacing: -0.01em; }
+
+  /* Steps */
+  .steps { list-style: none; counter-reset: step; margin: var(--s6) 0 0; padding: 0; display: grid; gap: 0; border-top: 2px solid var(--ink); }
+  .steps > li { counter-increment: step; display: grid; grid-template-columns: 64px 1fr; gap: var(--s4); padding: var(--s5) 0; border-bottom: 1px solid var(--rule); }
+  .steps > li::before { content: counter(step); display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radius); background: var(--org); color: #fff; font: 700 28px/1 var(--sans); }
+  .steps h3 { font-size: 26px; }
+  .steps p { margin-top: var(--s2); font-size: 19px; max-width: 62ch; }
+
+  details.tech { margin-top: var(--s3); border-top: 2px solid var(--rule); max-width: 72ch; }
+  details.tech summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: var(--s2); padding: var(--s2) 0; font-weight: 700; font-size: 16px; list-style: none; color: var(--stamp); }
+  details.tech summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+  details.tech summary::-webkit-details-marker { display: none; }
+  details.tech summary::before { content: "+"; font-size: 22px; width: 18px; }
+  details.tech[open] summary::before { content: "–"; }
+  details.tech .body { padding: var(--s2) 0 var(--s4) 0; font-size: 16px; display: grid; gap: var(--s2); }
+  details.tech ul { margin: 0; padding-left: 1.1em; }
+  details.tech table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  details.tech th, details.tech td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  details.tech th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-2); }
+  details.tech td.r, details.tech th.r { text-align: right; }
+
+  .callout { margin-top: var(--s5); padding: var(--s4); border: 2px solid var(--oil); border-radius: var(--radius); background: var(--review); max-width: 72ch; font-size: 18px; }
+
+  /* Timeline */
+  .timeline { margin-top: var(--s6); display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); border: 2px solid var(--ink); border-radius: var(--radius); overflow-x: auto; }
+  .timeline > div { padding: var(--s4); border-right: 1px solid var(--rule); background: #fff; display: grid; gap: var(--s2); align-content: start; }
+  .timeline > div:last-child { border-right: 0; }
+  .timeline .when { font-weight: 700; font-size: 15px; color: var(--ink-2); }
+  .timeline h3 { font-size: 21px; }
+  .timeline p { font-size: 16px; }
+  .timeline .now { background: var(--ink); color: #fff; }
+  .timeline .now .when { color: #fff; }
+  .timeline .b { background: var(--stamp-wash); }
+
+  table.goals { margin-top: var(--s6); border-collapse: collapse; width: 100%; max-width: 820px; font-size: 18px; }
+  table.goals th { text-align: left; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); padding: 0 var(--s3) var(--s2) 0; border-bottom: 2px solid var(--ink); }
+  table.goals td { padding: var(--s3) var(--s3) var(--s3) 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+  table.goals td.v { font-weight: 700; font-size: 24px; white-space: nowrap; }
+
+  /* Progress */
+  .progress { list-style: none; margin: var(--s6) 0 0; padding: 0; border-top: 2px solid var(--ink); max-width: 900px; }
+  .progress li { display: grid; grid-template-columns: 150px 1fr; gap: var(--s4); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); align-items: baseline; font-size: 18px; }
+  .progress .when { font-size: 15px; color: var(--ink-2); display: block; }
+
+  /* Team */
+  .team { margin-top: var(--s6); display: grid; gap: 0; border-top: 2px solid var(--ink); }
+  @media (min-width: 760px) { .team { grid-template-columns: repeat(2, 1fr); column-gap: var(--s7); } }
+  .team div { padding: var(--s4) 0; border-bottom: 1px solid var(--rule); }
+  .team b { font-size: 24px; display: block; }
+
+  /* Device tab */
+  .viewer { margin-top: var(--s5); border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; background: var(--bg-2); height: min(88vh, 920px); }
+  .viewer iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  /* Engineering tab */
+  .sims { display: grid; gap: var(--s7); margin-top: var(--s6); }
+  .sim { display: grid; gap: var(--s5); padding-bottom: var(--s6); border-bottom: 1px solid var(--rule); }
+  @media (min-width: 960px) { .sim { grid-template-columns: 1.1fr 1fr; align-items: start; } }
+  .sim figure { margin: 0; border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; background: #fff; }
+  .sim figure img { display: block; width: 100%; height: auto; }
+  .sim figcaption { padding: var(--s2) var(--s3); font-size: 14px; color: var(--ink-2); border-top: 1px solid var(--rule); background: #fff; }
+  .sim h3 { font-size: 28px; }
+  .sim .plain { font-size: 20px; margin-top: var(--s3); }
+  .sim .result { margin-top: var(--s4); display: flex; gap: var(--s3); align-items: baseline; flex-wrap: wrap; font-size: 18px; }
+  .sim .result b { font-size: 34px; font-weight: 700; }
+  .figs3 { display: grid; gap: var(--s3); }
+  @media (min-width: 700px) { .figs3 { grid-template-columns: repeat(3, 1fr); } }
+
+  /* App tab */
+  .phones { display: flex; gap: var(--s6); margin-top: var(--s6); overflow-x: auto; padding-bottom: var(--s3); }
+  .phone { flex: none; display: grid; gap: var(--s3); }
+  .phone .frame { width: 312px; height: 640px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; overflow: hidden; position: relative; }
+  .phone iframe { width: 390px; height: 800px; border: 0; transform: scale(0.8); transform-origin: 0 0; }
+  .phone p { font-size: 17px; max-width: 312px; }
+  .phone a { font-weight: 700; }
+  .desk { margin-top: var(--s6); border: 2px solid var(--ink); border-radius: var(--radius); height: 600px; overflow: hidden; background: #fff; }
+  .desk iframe { width: 1440px; height: 900px; border: 0; transform: scale(0.665); transform-origin: 0 0; }
+  @media (max-width: 1000px) { .desk { display: none; } }
+  .principles { margin-top: var(--s6); display: grid; gap: 0; border-top: 2px solid var(--ink); max-width: 900px; }
+  .principles p { padding: var(--s4) 0; border-bottom: 1px solid var(--rule); font-size: 19px; }
+  .principles b { font-weight: 700; }
+
+  .problem { display: grid; gap: var(--s6); }
+  @media (min-width: 960px) { .problem { grid-template-columns: 1fr 1.15fr; gap: var(--s8); align-items: start; } .problem .gap-chart { margin-top: 0; } }
+  .signoff { font-weight: 700; font-size: 24px; margin-top: var(--s6); }
+  footer.colophon { border-top: 2px solid var(--ink); padding: var(--s6) 0 var(--s7); font-size: 15px; color: var(--ink-2); }
+  footer.colophon ol { padding-left: 1.2em; display: grid; gap: 4px; margin: var(--s3) 0 0; }
+
+  @media (max-width: 700px) {
+    .masthead-meta { display: none; }
+    .tabs { top: 59px; display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
+    .tabs a { padding: 0 var(--s3); font-size: 16px; min-height: 44px; border-bottom: 1px solid var(--rule); }
+    .opening { padding: var(--s5) 0 var(--s7); }
+    .opening h1 { font-size: 34px; }
+    .opening .lede { font-size: 19px; margin-top: var(--s4); }
+    .opening .status { font-size: 16px; margin-top: var(--s4); }
+    .opening .ctas { margin-top: var(--s5); }
+    .ficha dl { grid-template-columns: 1fr 1fr; }
+    .ficha div { border-right: 0; }
+    .ficha div:nth-child(odd) { border-right: 1px solid var(--rule); }
+    .ficha div:nth-last-child(-n+3) { border-bottom: 1px solid var(--rule); }
+    .ficha div:nth-last-child(-n+2) { border-bottom: 0; }
+    .steps > li { grid-template-columns: 44px 1fr; }
+    .steps > li::before { font-size: 32px; }
+    .facts p { grid-template-columns: 1fr; gap: 2px; }
+    .progress li { grid-template-columns: 1fr; gap: 2px; }
+    table.goals thead { display: none; }
+    table.goals tr { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+    table.goals td { border: 0; padding: 0; }
+    table.goals td:last-child { grid-column: 1 / -1; font-size: 16px; color: var(--ink-2); }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <a class="wordmark" href="#proyecto">Bio<b>Ciclo</b></a>
+  <span class="masthead-meta">Instituto Industrial Luis A. Huergo · Idea Innovadora del Hackatón Energético 2026</span>
+</header>
+<nav class="tabs" role="tablist" aria-label="Secciones">
+  <a href="#proyecto" role="tab" id="tab-proyecto" aria-controls="proyecto" aria-selected="true">El proyecto</a>
+  <a href="#dispositivo" role="tab" id="tab-dispositivo" aria-controls="dispositivo" aria-selected="false">Dispositivo 3D (v20)</a>
+  <a href="#ingenieria" role="tab" id="tab-ingenieria" aria-controls="ingenieria" aria-selected="false">Simulaciones de ingeniería</a>
+  <a href="#app" role="tab" id="tab-app" aria-controls="app" aria-selected="false">La app</a>
+</nav>
+
+<!-- ================= EL PROYECTO ================= -->
+<main id="proyecto" role="tabpanel" aria-labelledby="tab-proyecto">
+  <div class="wrap">
+    <section class="opening two">
+      <div>
+        <h1>Medimos lo que cada hogar separa, para que la energía de los residuos no se pierda.</h1>
+        <p class="lede">BioCiclo es una máquina para un edificio. Pesa cada entrega de restos de comida y de aceite usado, le saca una foto y revisa que no traiga plástico ni agua. Cada hogar ve en una app cuánto separó y cómo le va al edificio.</p>
+        <p class="status"><span class="stamp pending">En curso</span><span>Al 14 de diciembre de 2026: diseño v20 terminado y simulado, piezas en compra por etapas, piloto en un edificio de la Ciudad del 1 de marzo al 9 de abril de 2027.</span></p>
+        <div class="ctas">
+          <a class="btn" href="#dispositivo">Ver la máquina en 3D</a>
+          <a class="btn secondary" href="#estado">Dónde estamos hoy</a>
+        </div>
+      </div>
+      <figure class="machine">
+        <a href="#dispositivo" aria-label="Abrir el modelo 3D de la máquina"><img src="assets/maquina-v20.png" width="760" height="630" alt="Modelo 3D de la máquina BioCiclo versión 20: una caja de metal con bandeja de pesaje arriba, cámara en un mástil, columna de control con pantalla y la estación de aceite al costado"></a>
+        <figcaption><span>Modelo 3D, versión 20 (26 nov 2026). Todavía no está construida.</span><a href="#dispositivo">Probala en 3D</a></figcaption>
+      </figure>
+    </section>
+    <aside class="ficha" aria-labelledby="t-ficha">
+      <h2 id="t-ficha">Ficha del proyecto</h2>
+      <dl>
+        <div><dt>Equipo</dt><dd>4 estudiantes del Instituto Huergo (18–19 años)</dd></div>
+        <div><dt>Premio</dt><dd>Idea Innovadora del Hackatón Energético 2026, GCBA (21 oct 2026)</dd></div>
+        <div><dt>Financiamiento</dt><dd>Fondo Jóvenes en Acción Climática, Bloomberg Philanthropies: USD 5.000</dd></div>
+        <div><dt>Institución</dt><dd>Fundación de apoyo al Instituto Industrial Luis A. Huergo</dd></div>
+        <div><dt>Piloto</dt><dd>1 edificio, ~30 hogares, 6 semanas</dd></div>
+        <div><dt>Fin del proyecto</dt><dd>14 de abril de 2027</dd></div>
+      </dl>
+    </aside>
+  </div>
+
+  <section class="band" aria-labelledby="t-problema">
+    <div class="wrap">
+      <div class="problem"><div>
+      <h2 id="t-problema">La gente dice que separa más de lo que separa.</h2>
+      <p class="intro">Los restos de comida pueden dar biogás y el aceite usado, biodiésel. Pero solo si llegan limpios: con plástico o con agua no sirven. Y hoy nadie mide qué separa cada hogar.</p>
+      </div>
+      <div class="gap-chart" role="img" aria-label="54,7 por ciento dice que siempre separa; 34 por ciento es lo que se midió revisando bolsas">
+        <div class="gap-row"><span class="label"><span>Dice que siempre separa los reciclables</span><b>54,7 %</b></span><span class="track"><i style="width:54.7%"></i></span></div>
+        <div class="gap-row measured"><span class="label"><span>Lo que se midió revisando las bolsas</span><b>34 %</b></span><span class="track"><i style="width:34%"></i></span></div>
+        <p class="source">Ciudad de Buenos Aires, 2023: encuesta de mayo e Índice de Separación en Origen de abril–mayo.</p>
+      </div></div>
+      <div class="facts">
+        <p><b>14 %</b><span>de las emisiones de gases de efecto invernadero de la Ciudad vienen de los residuos sólidos (Inventario GEI 2023).</span></p>
+        <p><b>41 %</b><span>de la basura de los hogares son restos de comida: casi 1 kg por persona por día (FIUBA–CEAMSE, 2006, el dato más reciente encontrado).</span></p>
+        <p><b>2,5 L</b><span>de aceite de cocina usado por persona por año: unos 8 millones de litros en la Ciudad (cálculo propio con datos de FAUBA).</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="t-como">
+    <div class="wrap">
+      <h2 id="t-como">Cómo funciona una entrega</h2>
+      <p class="intro">Treinta segundos frente a la máquina, sin celular. La app es para ver los resultados después.</p>
+      <ol class="steps">
+        <li><div>
+          <h3>Mostrás el código QR de tu balde a la cámara.</h3>
+          <p>Así la máquina sabe de qué hogar es la entrega. No hace falta tarjeta ni teléfono.</p>
+          <details class="tech"><summary>Detalle técnico</summary><div class="body">
+            <p>Raspberry Pi 5 con cámara OV5647 (IMX708 si falla la prueba de banco) en un mástil a ≈ 1,95 m del piso. La misma cámara lee el QR y fotografía la bandeja.</p>
+          </div></details>
+        </div></li>
+        <li><div>
+          <h3>Volcás los restos sobre la bandeja y apretás «listo».</h3>
+          <p>La bandeja es de acero inoxidable y mide 50 × 50 cm. Antes de moverse, la cámara revisa que no haya manos encima.</p>
+          <details class="tech"><summary>Detalle técnico</summary><div class="body">
+            <p>Superficie de 500 × 494 mm, dos tapas de inoxidable 304 cerradas como caja (v20). Botón IP65 en una consola aparte; la cámara confirma la superficie libre antes de accionar. Actuador de baja fuerza que retrocede si se traba.</p>
+          </div></details>
+        </div></li>
+        <li><div>
+          <h3>La balanza pesa y la cámara saca una foto.</h3>
+          <p>Un programa de inteligencia artificial mira la foto y busca plástico, vidrio u otros materiales ajenos.</p>
+          <details class="tech"><summary>Detalle técnico</summary><div class="body">
+            <p>Celda de carga de 20 kg con conversor HX711, meta de ±10 g entre 0 y 10 kg. Peso de la entrega = P1 − P2 (antes y después de vaciar), así lo que queda pegado no cuenta y el cero se recalcula en cada ciclo.</p>
+            <p>IA: modelo chico preentrenado (familia MobileNet, EfficientNet-Lite o YOLO nano) en la Pi 5, ajustado con el conjunto público de TU Wien (450 imágenes, CC BY 4.0) y después con fotos del edificio. Metas: detectar ≥ 85 % de las entregas con material ajeno y ≤ 10 % de falsas alarmas, medidas con fotos de la fase A no usadas para entrenar.</p>
+          </div></details>
+        </div></li>
+        <li><div>
+          <h3>Se abre la compuerta y todo cae a la bolsa.</h3>
+          <p>Si la foto muestra algo raro, la entrega queda «en revisión» y una persona del equipo la mira. Si fue un error de la máquina, se cuenta igual.</p>
+          <details class="tech"><summary>Detalle técnico</summary><div class="body">
+            <p>Compuerta de dos hojas que abren hacia abajo, movidas por un actuador lineal de 150 mm y 400 N con una traba sobre centro (manivela de 27 mm): con la compuerta cerrada, el peso va a un tope y no al actuador. Ciclo completo en la simulación: 6,9 s con ≤ 180 N.</p>
+            <p>La compuerta se instala solo si pasa sus pruebas (T1–T14 y seguridad) antes del 15 de febrero; si no, el piloto usa una estación de pesaje fija con las mismas piezas de medición (decisión 47).</p>
+          </div></details>
+        </div></li>
+        <li><div>
+          <h3>El aceite va en una botella cerrada.</h3>
+          <p>Cada hogar recibe una botella igual. La máquina la pesa y un sensor revisa que no tenga agua.</p>
+          <details class="tech"><summary>Detalle técnico</summary><div class="body">
+            <p>Celda de 5 kg (meta ±5 g); botella estándar con tara conocida. Sensor capacitivo por fuera de la botella, cerca de la base, porque el agua es más densa y se va al fondo: MPR121 primero, FDC2214 si falla la prueba de banco. Ninguno mide ácidos grasos libres, que son el límite real para biodiésel.</p>
+          </div></details>
+        </div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="t-piloto">
+    <div class="wrap">
+      <h2 id="t-piloto">El piloto: ¿ver tus datos te hace separar más?</h2>
+      <p class="intro">Primero medimos sin mostrar nada. Después mostramos los resultados a cada hogar y comparamos. La única diferencia entre las dos fases es lo que ven los vecinos.</p>
+      <div class="timeline">
+        <div class="now"><span class="when">Nov–dic 2026</span><h3>Preparación</h3><p>Diseño, compras, pruebas de cada parte por separado, app y modelo de IA.</p></div>
+        <div><span class="when">Ene–feb 2027</span><h3>Integración</h3><p>Prueba con residuos reales. Instalación y entrega de baldes del 15 al 28 de febrero.</p></div>
+        <div><span class="when">1–19 mar</span><h3>Fase A</h3><p>Se registra todo, pero los hogares no ven kilos ni puntos.</p></div>
+        <div class="b"><span class="when">22 mar–9 abr</span><h3>Fase B</h3><p>Cada hogar ve sus kilos, sus puntos y la meta del edificio.</p></div>
+        <div><span class="when">10–14 abr</span><h3>Cierre</h3><p>Comparación de fases, precisión de la IA, encuesta y emisiones evitadas.</p></div>
+      </div>
+      <table class="goals">
+        <thead><tr><th>Meta para las 6 semanas</th><th>Valor</th><th>Qué significa</th></tr></thead>
+        <tbody>
+          <tr><td>Orgánicos separados</td><td class="v">≥ 360 kg</td><td>2 kg por hogar por semana, un tercio de lo que se estima que genera.</td></tr>
+          <tr><td>Aceite usado</td><td class="v">≥ 9 L</td><td>0,3 L por hogar, casi la mitad de lo que se estima que genera.</td></tr>
+          <tr><td>Cambio por hogar</td><td class="v">+30 %</td><td>Más kilos en la fase B que en la fase A, medidos con la balanza.</td></tr>
+          <tr><td>Energía potencial</td><td class="v">300–600 kWh</td><td>Lo que podrían dar como biogás y biodiésel. El piloto no produce energía: habla de potencial.</td></tr>
+          <tr><td>Emisiones evitadas</td><td class="v">≤ 0,4 tCO₂e</td><td>Techo estimado con factores del IPCC 2006.</td></tr>
+        </tbody>
+      </table>
+      <details class="tech" style="margin-top:var(--s5)"><summary>Cómo se calcula la energía y las emisiones</summary><div class="body">
+        <ul>
+          <li>Metano de la fracción orgánica: 75–160 m³ CH₄/t (Browne, UCC, 2014); poder calorífico 9,94 kWh/m³ → 0,75–1,6 kWh/kg.</li>
+          <li>Orgánicos que no van al relleno: hasta ≈ 1,08 tCO₂e por tonelada (IPCC 2006, sin captura de gas, GWP 28). Es un techo: el relleno Norte III captura parte del gas.</li>
+          <li>Aceite a biodiésel: ≈ 2,3 kgCO₂e por litro (84 % de ahorro por defecto de la Directiva UE 2018/2001, suponiendo 0,9 L de biodiésel por litro de aceite).</li>
+          <li>Los orgánicos de la Ciudad hoy van a compostaje; no encontramos un servicio municipal de biodigestión, y no decimos que exista.</li>
+        </ul>
+      </div></details>
+    </div>
+  </section>
+
+  <section class="band" id="estado" aria-labelledby="t-estado">
+    <div class="wrap">
+      <h2 id="t-estado">Dónde estamos hoy</h2>
+      <p class="intro">Actualizado al 14 de diciembre de 2026. Todavía no hay una máquina construida: el diseño está terminado y simulado, y las piezas se compran por etapas.</p>
+      <ul class="progress">
+        <li><span class="stamp">Hecho</span><span>Diseño del dispositivo, versión 20, con modelo 3D interactivo.<span class="when">v20 del 26 nov 2026 · 49 decisiones registradas al 14 dic</span></span></li>
+        <li><span class="stamp">Hecho</span><span>Simulaciones de resistencia y de movimiento de la compuerta, y cálculo de tolerancias.<span class="when">26 nov 2026 · ver «Simulaciones de ingeniería»</span></span></li>
+        <li><span class="stamp">Hecho</span><span>Lista de materiales cotizada con precios reales de tiendas locales y de importación.<span class="when">14 dic 2026</span></span></li>
+        <li><span class="stamp pending">En curso</span><span>Compra de la balanza, la identificación por QR y la estación de aceite: lo mínimo para medir.<span class="when">Semana del 14 dic</span></span></li>
+        <li><span class="stamp pending">En curso</span><span>App: investigación, decisiones y maquetas.<span class="when">Dic 2026 · ver «La app»</span></span></li>
+        <li><span class="stamp pending">Pendiente</span><span>Decidir si se construye la compuerta: taller con soldadura TIG en enero, edificio confirmado y respuesta escrita de la Fundación.<span class="when">21 dic 2026</span></span></li>
+        <li><span class="stamp pending">Pendiente</span><span>Probar cada parte por separado: balanza, registro, cámara y sensor de aceite.<span class="when">Antes del 31 dic 2026</span></span></li>
+        <li><span class="stamp pending">Pendiente</span><span>Acuerdo con el consorcio del edificio y con el área de la Ciudad que recolecta los orgánicos.<span class="when">Antes de la instalación</span></span></li>
+        <li><span class="stamp pending">Pendiente</span><span>Entrenar el modelo de IA con fotos propias.<span class="when">Dic 2026 – mar 2027</span></span></li>
+      </ul>
+      <details class="tech" style="margin-top:var(--s5)"><summary>Presupuesto y compras</summary><div class="body">
+        <table>
+          <thead><tr><th>Concepto</th><th class="r">USD</th></tr></thead>
+          <tbody>
+            <tr><td>Recibido (Fondo Jóvenes en Acción Climática)</td><td class="r">5.000</td></tr>
+            <tr><td>Líneas operativas presentadas</td><td class="r">2.310</td></tr>
+            <tr><td>Línea del dispositivo + insumos electrónicos</td><td class="r">900</td></tr>
+            <tr><td>Dispositivo v20 cotizado (precios de lista, sin envíos)</td><td class="r">≈ 1.018</td></tr>
+            <tr><td>Primera etapa: balanza + identificación</td><td class="r">≈ 292</td></tr>
+            <tr><td>Segunda etapa: aceite</td><td class="r">≈ 26</td></tr>
+          </tbody>
+        </table>
+        <p>El dispositivo completo queda ≈ 13 % por encima de su línea, antes de envíos. Por eso la compra se hace por etapas (decisiones 47 y 48): primero lo que mide, después el cuerpo, y la compuerta solo si pasa sus condiciones el 21 de diciembre. Las bases piden que el hardware sea ≤ 50 % del total; la consulta a la Fundación sobre cómo se calcula está pendiente.</p>
+      </div></details>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="t-equipo">
+    <div class="wrap">
+      <h2 id="t-equipo">Quiénes somos</h2>
+      <p class="intro">Cuatro estudiantes de la comunidad del Instituto Industrial Luis A. Huergo. Las decisiones son conjuntas; cada uno lidera un área. Nos acompañan hasta diez voluntarios, compañeros y docentes.</p>
+      <div class="team">
+        <div><b>Stefano Cavallaro</b>Relación con el edificio, los vecinos y la Ciudad; redes y charlas.</div>
+        <div><b>Fernando Chang</b>Diseño, construcción y pruebas del dispositivo.</div>
+        <div><b>Federico Ottolini</b>App, base de datos y modelo de IA.</div>
+        <div><b>Mateo Varela</b>Diseño de la medición, encuesta, etiquetado y análisis de datos.</div>
+      </div>
+      <p class="signoff">— El equipo BioCiclo</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <footer class="colophon">
+      <strong>Fuentes principales</strong>
+      <ol>
+        <li>GCBA, Inventario de Gases de Efecto Invernadero 2023.</li>
+        <li>GCBA, encuesta de separación (mayo 2023) e Índice de Separación en Origen (abril–mayo 2023).</li>
+        <li>FIUBA–CEAMSE, Estudio de calidad de los residuos sólidos urbanos, 2006.</li>
+        <li>Censo Nacional 2022; FAUBA y DH-SH 2022–2023 (aceite de cocina usado).</li>
+        <li>Browne, UCC, 2014; Gammel, 2019; IPCC 2006 y AR5/AR6; Directiva (UE) 2018/2001.</li>
+        <li>TU Wien, «Smart Trash Can» dataset, DOI 10.48436/27k90-dvw73 (CC BY 4.0).</li>
+      </ol>
+      <p style="margin-top:var(--s4)">Página de presentación de avance. Los datos de las maquetas de la app son inventados.</p>
+    </footer>
+  </div>
+</main>
+
+<!-- ================= DISPOSITIVO ================= -->
+<section id="dispositivo" role="tabpanel" aria-labelledby="tab-dispositivo" hidden>
+  <div class="wrap" style="padding-top:var(--s6); padding-bottom:var(--s7)">
+    <h2 style="font-size:clamp(30px,3.4vw,44px)">La máquina, versión 20</h2>
+    <p class="intro" style="font-size:20px;max-width:64ch;margin-top:var(--s3)">Simulá una entrega de restos de comida o de aceite y seguí, paso a paso, cómo la máquina la pesa y la revisa. También podés recorrer sus partes y desarmarla. Arrastrá el modelo para girarlo.</p>
+    <div class="viewer"><iframe id="model" src="simulacion.html?embed" title="Simulador de una entrega con el modelo 3D de BioCiclo, versión 20" loading="lazy"></iframe></div>
+    <p class="help" style="margin-top:var(--s2);font-size:16px"><a href="simulacion.html">Abrir el simulador en pantalla completa</a></p>
+    <details class="tech" style="margin-top:var(--s4)"><summary>Qué es y qué no es este modelo</summary><div class="body">
+      <p>Es un modelo visual para revisar distribución y holguras, no un plano para cortar piezas. El simulador usa el mismo archivo de ingeniería (<code>hardware/robot/mechanical/3d/device-model.html</code>) y le pone encima una guía en castellano; los números de cada paso son los que calcula el modelo. Incluye un control de choques entre partes pesadas y fijas (<code>__bioClash()</code> en la consola): 0 contactos a menos de 3 mm con la compuerta cerrada.</p>
+      <p>Cuerpo de taller: inoxidable 304 de 1 mm donde toca el residuo, base de chapa galvanizada plegada, marcos de caño de acero soldado. Cuatro módulos que se separan: base, cabezal, mástil de cámara y torre de aceite.</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- ================= INGENIERÍA ================= -->
+<section id="ingenieria" role="tabpanel" aria-labelledby="tab-ingenieria" hidden>
+  <div class="wrap" style="padding-top:var(--s6); padding-bottom:var(--s7)">
+    <h2 style="font-size:clamp(30px,3.4vw,44px);max-width:24ch">Antes de cortar el metal, probamos la compuerta en la computadora.</h2>
+    <p class="intro" style="font-size:20px;max-width:64ch;margin-top:var(--s3)">Las piezas de acero inoxidable se hacen una sola vez. Por eso simulamos qué pasa si alguien tira la bolsa de golpe, si se apoya encima o si la compuerta se abre llena.</p>
+
+    <div class="sims">
+      <article class="sim">
+        <figure><img src="../../../hardware/robot/analysis/sim/v20_S1_drop.gif" alt="Animación: una carga cae sobre la compuerta cerrada y la traba no se mueve" loading="lazy"><figcaption>Simulación de dinámica (MuJoCo), v20: 3,5 kg caen desde 15 cm.</figcaption></figure>
+        <div>
+          <h3>Si alguien tira la bolsa de golpe</h3>
+          <p class="plain">3,5 kg cayendo desde 15 cm sobre la compuerta cerrada, con el motor suelto. La traba no se abre.</p>
+          <p class="result"><b>0,06 mm</b><span>se mueve la traba</span></p>
+          <details class="tech"><summary>Comparación con el diseño anterior</summary><div class="body">
+            <table>
+              <thead><tr><th>Diseño</th><th>Caída de 3,5 kg</th><th>Fuerza en bielas</th></tr></thead>
+              <tbody>
+                <tr><td>v16, manivela 11 mm</td><td>Aguanta, pero rebota 4,7 mm: a 1,1 mm de destrabarse</td><td>pico 27,4 kN</td></tr>
+                <tr><td>v18+, manivela 27 mm</td><td>Firme (0,01 mm en v18; 0,06 mm en v20)</td><td>pico 7,0 kN</td></tr>
+              </tbody>
+            </table>
+            <p>Por este resultado se cambió a la manivela de 27 mm con actuador de 150 mm (decisión 33).</p>
+          </div></details>
+        </div>
+      </article>
+
+      <article class="sim">
+        <figure><img src="../../../hardware/robot/analysis/sim/v20_S2_push.gif" alt="Animación: una fuerza empuja el borde de una tapa y la compuerta sigue cerrada" loading="lazy"><figcaption>MuJoCo, v20: 196 N (20 kg) sobre el borde de una sola tapa.</figcaption></figure>
+        <div>
+          <h3>Si alguien se apoya encima</h3>
+          <p class="plain">Una persona apoya 20 kg sobre el borde de una de las tapas. La compuerta sigue cerrada y el peso va al tope, no al motor.</p>
+          <p class="result"><b>20 kg</b><span>de apoyo sin destrabarse</span></p>
+          <details class="tech"><summary>Detalle técnico</summary><div class="body">
+            <p>Traba sobre centro: con la compuerta cerrada, la carga empuja el yugo contra un tope ajustable. El firmware además avisa si hay más de 10 kg durante 0,5 s y bloquea el «listo» (decisión 30).</p>
+          </div></details>
+        </div>
+      </article>
+
+      <article class="sim">
+        <figure><img src="../../../hardware/robot/analysis/sim/v20_S3_cycle.gif" alt="Animación del ciclo completo: la compuerta se abre, caen los residuos y vuelve a cerrarse" loading="lazy"><figcaption>MuJoCo, v20: ciclo completo con 3,5 kg de residuos.</figcaption></figure>
+        <div>
+          <h3>El ciclo completo</h3>
+          <p class="plain">Se abre, cae todo y vuelve a trabarse sola. No quedan restos sobre las tapas.</p>
+          <p class="result"><b>6,9 s</b><span>para abrir, con ≤ 180 N de fuerza del motor</span></p>
+          <details class="tech"><summary>Detalle técnico</summary><div class="body">
+            <p>Actuador a 20 mm/s. La simulación mostró que sin topes de apertura la compuerta pasaba su punto muerto y se trababa a 400 N; con un tope de fin de carrera y amortiguadores a 87° cicla limpio (decisión 32).</p>
+          </div></details>
+        </div>
+      </article>
+
+      <article class="sim">
+        <div class="figs3">
+          <figure><img src="../../../hardware/robot/analysis/sim/fea_v20_stress.png" alt="Mapa de tensiones de una tapa" loading="lazy"><figcaption>Tensiones (FEA)</figcaption></figure>
+          <figure><img src="../../../hardware/robot/analysis/sim/fea_v20_deformed.png" alt="Forma deformada de las tapas bajo carga, exagerada" loading="lazy"><figcaption>Deformación, exagerada</figcaption></figure>
+          <figure><img src="../../../hardware/robot/analysis/sim/fea_v20_far_corner.png" alt="Hundimiento de la esquina lejana bajo una mano de 10 kg" loading="lazy"><figcaption>Esquina lejana</figcaption></figure>
+        </div>
+        <div>
+          <h3>Qué tan fuerte es cada tapa</h3>
+          <p class="plain">Cada tapa es una caja cerrada de acero inoxidable. Una mano que empuja con 10 kg la hunde menos de 2 mm, y vuelve a su lugar.</p>
+          <p class="result"><b>13×</b><span>más resistente de lo necesario con 10 kg de apoyo</span></p>
+          <details class="tech"><summary>Resultados por caso (elementos finitos)</summary><div class="body">
+            <table>
+              <thead><tr><th>Caso</th><th class="r">Factor de seguridad</th></tr></thead>
+              <tbody>
+                <tr><td>Entrega normal, 3,5 kg repartidos</td><td class="r">34,5</td></tr>
+                <tr><td>Mano de 10 kg sobre la unión</td><td class="r">13,0</td></tr>
+                <tr><td>Apoyo de 20 kg sobre la unión</td><td class="r">7,2</td></tr>
+                <tr><td>Abuso: 20 kg sobre el borde de una sola tapa</td><td class="r">3,8</td></tr>
+              </tbody>
+            </table>
+            <p>Modelo de placas con PyNite. La versión con tapas atornilladas con abrazaderas daba factor 0,9 en uso normal: por eso las tapas se sueldan al tubo en toda su longitud (decisión 32) y desde v20 llevan una chapa inferior que las cierra como caja (decisión 35). La rigidez de la cadena de traba (10,8 kN/mm) es una suposición.</p>
+          </div></details>
+        </div>
+      </article>
+
+      <article class="sim">
+        <figure><img src="../../../hardware/robot/analysis/stackup/seam_gap_v11_hist.png" alt="Histograma de la separación entre tapas en 200.000 armados simulados" loading="lazy"><figcaption>Monte Carlo: separación entre tapas en 200.000 armados (v11).</figcaption></figure>
+        <div>
+          <h3>Que las piezas encajen aunque el taller no sea perfecto</h3>
+          <p class="plain">Ninguna pieza sale exactamente a medida. Simulamos 200.000 máquinas armadas con errores al azar para ver si alguna parte que se pesa podría rozar con una fija.</p>
+          <p class="result"><b>200.000</b><span>armados simulados; todas las holguras pasan en el peor caso</span></p>
+          <details class="tech"><summary>Detalle técnico</summary><div class="body">
+            <p>Cadenas de tolerancias por peor caso, RSS y Monte Carlo con tolerancias de taller supuestas. Unión entre tapas 1,2–4,8 mm en el peor caso (especificación 0,8–5 mm); separación tapa–extremo ≥ 3,65 mm; tubo–camisa ≥ 3,2 mm. La mayor fuente de variación es la distorsión por soldadura (≈ 70 %), por eso las pestañas se ajustan con un calibre contra los tubos (decisión 21).</p>
+          </div></details>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LA APP ================= -->
+<section id="app" role="tabpanel" aria-labelledby="tab-app" hidden>
+  <div class="wrap" style="padding-top:var(--s6); padding-bottom:var(--s7)">
+    <h2 style="font-size:clamp(30px,3.4vw,44px);max-width:22ch">La app: cada hogar ve lo que midió la máquina.</h2>
+    <p class="intro" style="font-size:20px;max-width:64ch;margin-top:var(--s3)">Pensada para que la use cualquier vecino, también las personas mayores: letra grande, una cosa por pantalla y palabras en lugar de íconos sueltos. Estas son maquetas con datos inventados.</p>
+
+    <div class="phones">
+      <div class="phone"><div class="frame"><iframe src="hogar.html?fase=b" title="Maqueta: inicio del hogar en la fase B" loading="lazy" tabindex="-1"></iframe></div><p><b>Fase B.</b> El resultado de la semana escrito como una frase, la meta del edificio y los puntos. <a href="hogar.html?fase=b">Abrir</a></p></div>
+      <div class="phone"><div class="frame"><iframe src="hogar.html?fase=a" title="Maqueta: inicio del hogar en la fase A" loading="lazy" tabindex="-1"></iframe></div><p><b>Fase A.</b> Solo «entrega registrada»: ningún número llega al hogar hasta el 22 de marzo. <a href="hogar.html?fase=a">Abrir</a></p></div>
+      <div class="phone"><div class="frame"><iframe src="login.html" title="Maqueta: ingreso con usuario y clave" loading="lazy" tabindex="-1"></iframe></div><p><b>Ingreso.</b> Usuario y clave de la tarjeta que el equipo entrega en la puerta. Sin DNI. <a href="login.html">Abrir</a></p></div>
+      <div class="phone"><div class="frame"><iframe src="operador-movil.html" title="Maqueta: visitas del voluntario en el celular" loading="lazy" tabindex="-1"></iframe></div><p><b>Voluntarios.</b> Visitas del día, qué decirle a cada hogar y el registro de hogares nuevos. <a href="operador-movil.html">Abrir</a></p></div>
+    </div>
+
+    <div class="desk"><iframe src="operador.html" title="Maqueta: consola del equipo para revisar entregas" loading="lazy" tabindex="-1"></iframe></div>
+    <p style="margin-top:var(--s3);font-size:17px"><b>Consola del equipo.</b> Las entregas «en revisión» con su foto, lo que vio la IA y dos botones para decidir. <a href="operador.html">Abrir</a></p>
+
+    <div class="principles">
+      <p><b>Comparar sin humillar.</b> Mostrar el promedio del edificio solo hace que los que separan mucho bajen. Con un elogio explícito, no bajan (Schultz y otros, 2007). Por eso no hay ranking: hay una meta común y un «gracias».</p>
+      <p><b>Medido, no declarado.</b> Cada número viene de la balanza y la cámara. Si algo está en revisión, la app lo dice y explica por qué.</p>
+      <p><b>Datos personales mínimos.</b> Usuario y clave, sin DNI. Consentimiento leído en persona (Ley 25.326). Las fotos solo las ve el equipo.</p>
+    </div>
+    <details class="tech" style="margin-top:var(--s5)"><summary>Detalle técnico de la app</summary><div class="body">
+      <ul>
+        <li>Una sola aplicación web adaptable (celular y computadora) sobre Supabase: Postgres, autenticación y seguridad por fila, para que cada hogar vea solo sus datos.</li>
+        <li>El dispositivo solo puede agregar entregas; los puntos se calculan en el servidor y cada corrección del equipo queda registrada con autor y motivo.</li>
+        <li>Claves con hash Argon2id o bcrypt, límite de intentos y el mismo mensaje para usuario o clave incorrectos.</li>
+        <li>Resumen semanal en la app, por WhatsApp y por email. Investigación completa en <code>software/app/research.md</code>.</li>
+      </ul>
+    </div></details>
+  </div>
+</section>
+
+<script>
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function show(id) {
+    if (!document.getElementById(id) || !tabs.some(t => t.getAttribute('aria-controls') === id)) {
+      const el = document.getElementById(id);
+      if (el) { show('proyecto'); el.scrollIntoView(); }
+      return;
+    }
+    tabs.forEach(t => {
+      const on = t.getAttribute('aria-controls') === id;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    requestAnimationFrame(() => window.scrollTo(0, 0));
+  }
+  window.addEventListener('hashchange', () => show(location.hash.slice(1) || 'proyecto'));
+  show(location.hash.slice(1) || 'proyecto');
+  tabs.forEach((t, i) => t.addEventListener('keydown', e => {
+    const n = { ArrowRight: i + 1, ArrowLeft: i - 1 }[e.key];
+    if (n === undefined) return;
+    const next = tabs[(n + tabs.length) % tabs.length];
+    next.focus(); location.hash = next.getAttribute('aria-controls');
+  }));
+
+</script>
+</body>
+</html>

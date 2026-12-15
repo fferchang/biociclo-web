@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estilo A · La máquina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --steel: #d5d9dc; --plate: #eceef0; --ink: #121518; --ink-2: #4a5157; --line: #aab1b6; --hazard: #f2c230; --ok: #121518; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--steel); color: var(--ink); font: 400 18px/1.5 "Barlow", system-ui, sans-serif; }
+  .note { font-size: 13px; color: var(--ink-2); text-align: center; padding: 8px; }
+  .label { font: 700 14px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
+  .num { font-family: "IBM Plex Mono", monospace; font-weight: 600; letter-spacing: -0.02em; }
+  /* Label-maker tape */
+  .tape { display: inline-block; background: var(--ink); color: #fff; font: 600 13px/1 "IBM Plex Mono", monospace; letter-spacing: 0.14em; padding: 6px 10px 5px; text-transform: uppercase; }
+  .tape.warn { background: var(--hazard); color: var(--ink); }
+
+  /* Phone */
+  .phone { max-width: 400px; margin: 0 auto; background: var(--plate); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: var(--ink); color: #fff; }
+  .bar .brand { font: 700 22px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.08em; }
+  .bar .who { font-size: 15px; color: #c8ced2; }
+  .readout { margin: 20px; border: 2px solid var(--ink); background: #fff; }
+  .readout header { display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 2px solid var(--ink); }
+  .readout .rows div { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .readout .rows div:last-child { border-bottom: 0; }
+  .readout .big { font-size: 44px; line-height: 1; }
+  .readout .unit { font-size: 18px; color: var(--ink-2); margin-left: 4px; }
+  .praise { margin: 0 20px; font-size: 17px; }
+  h2 { margin: 28px 20px 8px; }
+  .list { margin: 0 20px; border-top: 2px solid var(--ink); }
+  .list div { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .list small { color: var(--ink-2); font-size: 15px; }
+  .goal { margin: 24px 20px 28px; }
+  .gauge { height: 26px; border: 2px solid var(--ink); background: #fff; position: relative; margin-top: 8px; }
+  .gauge i { position: absolute; inset: 0 auto 0 0; width: 59%; background: var(--ink); }
+  .gauge b { position: absolute; top: -6px; bottom: -6px; left: 75%; width: 3px; background: var(--hazard); outline: 1px solid var(--ink); }
+  .ticks { display: flex; justify-content: space-between; font: 500 12px "IBM Plex Mono", monospace; color: var(--ink-2); margin-top: 4px; }
+  .btn { display: block; margin: 0 20px 24px; min-height: 56px; background: var(--ink); color: #fff; border: 0; font: 700 18px "Barlow", sans-serif; width: calc(100% - 40px); }
+
+  /* Landing hero */
+  .hero { max-width: 1080px; margin: 48px auto 0; padding: 32px; background: var(--plate); border-top: 6px solid var(--ink); display: grid; gap: 28px; }
+  @media (min-width: 900px) { .hero { grid-template-columns: 1.1fr 1fr; align-items: center; } }
+  .hero h1 { font: 700 clamp(34px, 4.4vw, 56px)/1.02 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.01em; margin: 10px 0 14px; }
+  .hero p { margin: 0; max-width: 46ch; color: var(--ink-2); }
+  .hero figure { margin: 0; border: 2px solid var(--ink); background: #1c1c1c; }
+  .hero img { display: block; width: 100%; height: auto; }
+  .hero .specs { display: flex; gap: 22px; margin-top: 20px; flex-wrap: wrap; }
+  .hero .specs div { border-left: 4px solid var(--hazard); padding-left: 10px; }
+</style>
+</head>
+<body>
+<p class="note">Muestra de estilo A · La máquina · datos inventados</p>
+
+<div class="phone">
+  <div class="bar"><span class="brand">BIOCICLO</span><span class="who">4° B · Los García</span></div>
+  <section class="readout" aria-label="Esta semana">
+    <header><span class="label">Esta semana · 29/3 – 4/4</span><span class="tape">Medido</span></header>
+    <div class="rows">
+      <div><span>Orgánicos</span><span><span class="num big">2,8</span><span class="unit">kg</span></span></div>
+      <div><span>Aceite usado</span><span><span class="num big">0,3</span><span class="unit">L</span></span></div>
+    </div>
+  </section>
+  <p class="praise">Más que un hogar típico del edificio (2,1 kg). ¡Gracias por sumar!</p>
+  <h2 class="label">Entregas</h2>
+  <div class="list">
+    <div><span>Orgánicos <small>· lun 29, 8:12</small></span><span class="num">1,1 kg</span><span><span class="tape">Registrada</span></span></div>
+    <div><span>Aceite <small>· mar 30, 19:40</small></span><span class="num">0,3 L</span><span><span class="tape">Registrada</span></span></div>
+    <div><span>Orgánicos <small>· jue 1, 9:31</small></span><span class="num">0,9 kg</span><span><span class="tape warn">En revisión</span></span></div>
+  </div>
+  <section class="goal">
+    <div class="label">Meta del edificio</div>
+    <div><span class="num" style="font-size:28px">214</span> de <span class="num">360 kg</span></div>
+    <div class="gauge"><i></i><b title="ritmo esperado hoy"></b></div>
+    <div class="ticks"><span>0</span><span>120</span><span>240</span><span>360</span></div>
+  </section>
+  <button class="btn">Ver todas mis entregas</button>
+</div>
+
+<section class="hero">
+  <div>
+    <span class="tape">Prototipo v20 · piloto marzo 2027</span>
+    <h1>Medimos lo que cada hogar separa</h1>
+    <p>Una máquina en el edificio pesa, fotografía y revisa cada entrega de restos de comida y aceite usado. Cada hogar ve sus resultados en una app.</p>
+    <div class="specs">
+      <div><div class="num" style="font-size:26px">≤ 30 s</div><small>por entrega</small></div>
+      <div><div class="num" style="font-size:26px">~30</div><small>hogares</small></div>
+      <div><div class="num" style="font-size:26px">6</div><small>semanas de piloto</small></div>
+    </div>
+  </div>
+  <figure><img src="../assets/maquina-v20.png" alt="Modelo 3D de la máquina BioCiclo v20"></figure>
+</section>
+</body>
+</html>

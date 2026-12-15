@@ -1,0 +1,857 @@
+<meta charset="utf-8">
+<title>BioCiclo device model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a workbench — header strip, then the 3D viewport (left, sticky) beside a control panel (right); stacks to one column on phones */
+:root{
+  --bg:#F1F4F2; --surface:#FFFFFF; --fg:#16201B; --muted:#56655D; --line:#D3DBD6;
+  --accent:#1E7652; --accent-fg:#FFFFFF; --viewport:#E2E8E4; --chip:#EAF0EC;
+  --high:#C2412D; --med:#C98A12; --low:#6E8F7E; --drip:#2F7FCC;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1412; --surface:#161C19; --fg:#E3EAE6; --muted:#93A39A; --line:#2A3430;
+  --accent:#4FC28F; --accent-fg:#05140C; --viewport:#1A211E; --chip:#202925;
+  --high:#E86A53; --med:#E2A93E; --low:#8FB3A1; --drip:#5BA8F0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1412; --surface:#161C19; --fg:#E3EAE6; --muted:#93A39A; --line:#2A3430;
+  --accent:#4FC28F; --accent-fg:#05140C; --viewport:#1A211E; --chip:#202925;
+  --high:#E86A53; --med:#E2A93E; --low:#8FB3A1; --drip:#5BA8F0; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+h1{font-size:26px;font-weight:600;margin:2px 0 0;text-wrap:balance;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0;max-width:70ch}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;margin-top:16px;align-items:start}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.view{position:sticky;top:max(12px,env(safe-area-inset-top,0px));background:var(--viewport);border:1px solid var(--line);border-radius:10px;overflow:hidden;height:min(80vh,760px);min-height:380px}
+@media (max-width:900px){.view{position:relative;top:auto;height:min(70vh,600px)}}
+.view canvas{display:block;width:100%;height:100%;touch-action:none}
+.presets{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px}
+.status{position:absolute;left:12px;right:12px;bottom:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;display:flex;gap:10px;align-items:baseline}
+.status b{font-family:var(--font-mono);font-weight:500;color:var(--accent);white-space:nowrap}
+button{font:inherit;font-size:13px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:500;padding:8px 14px;width:100%}
+.panel{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:12px;font-family:var(--font-mono);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--chip);border-radius:6px;padding:6px 8px}
+.ro span{display:block;font-size:11px;color:var(--muted)}
+.ro strong{font-family:var(--font-mono);font-weight:500;font-size:16px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;align-items:center;gap:8px;font-size:14px}
+.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:-6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg label{display:flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer}
+.seg input{accent-color:var(--accent)}
+.note{font-size:12px;color:var(--muted);margin:0}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+.dirt{display:flex;flex-wrap:wrap;gap:6px}
+.dirt span{font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;font-weight:500}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td{padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;padding-left:8px}
+.joints td:last-child{font-family:var(--font-body);text-align:left;color:var(--muted)}
+.joints td:first-child{padding-right:10px;white-space:nowrap}
+.err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted)}
+code{font-family:var(--font-mono);font-size:12px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">hardware / robot / mechanical · model v20 · 26 Nov 2026</div>
+      <h1>BioCiclo device model</h1>
+    </div>
+    <p class="sub">Workshop-built in metal: 1 mm stainless flaps, liner, diverter and deck; a folded galvanised base box; welded steel-tube frames; four modules that come apart into tool-free cartridges; full wiring.</p>
+  </header>
+
+  <div class="bench">
+    <div class="view" id="view">
+      <div class="presets" role="group" aria-label="Camera views">
+        <button data-view="iso">3/4</button>
+        <button data-view="front">Front</button>
+        <button data-view="side">Side</button>
+        <button data-view="back">Back (linkage)</button>
+        <button data-view="oil">Oil station</button>
+        <button data-view="elec">Electronics</button>
+        <button data-view="top">Camera's view</button>
+      </div>
+      <div class="status" aria-live="polite"><b id="stepTag">Ready</b><span id="stepText">Drag to orbit · scroll to zoom · right-drag to pan</span></div>
+      <div class="err" id="err">The 3D library didn't load. Check the connection and reload.</div>
+    </div>
+
+    <div class="panel">
+      <section class="card">
+        <h2>Organics delivery</h2>
+        <div class="seg" role="radiogroup" aria-label="What the AI finds">
+          <label><input type="radio" name="verdict" id="vClean" value="valid" checked> Clean organics</label>
+          <label><input type="radio" name="verdict" id="vPlastic" value="invalid"> Has plastic</label>
+        </div>
+        <button class="primary" id="run">Run an organics delivery</button>
+        <p class="note">Plays the cycle from the context doc (§8.2), about 5× faster than the real ≤ 30 s.</p>
+      </section>
+
+      <section class="card">
+        <h2>Oil delivery</h2>
+        <div class="seg" role="radiogroup" aria-label="What the water sensor finds">
+          <label><input type="radio" name="oil" id="oOk" value="ok" checked> Oil only</label>
+          <label><input type="radio" name="oil" id="oWater" value="water"> Has water</label>
+        </div>
+        <button class="primary" id="runOil">Run an oil delivery</button>
+        <p class="note">Standard 1 L bottle with a QR label: weighed in a cradle on the 5 kg cell, water checked through the plastic by electrodes near the base (water sinks), then dropped through the slot into the crate.</p>
+      </section>
+
+      <section class="card">
+        <h2>Take apart</h2>
+        <label class="row" for="explode">Modules, then cartridges</label>
+        <input type="range" id="explode" min="0" max="100" step="1" value="0">
+        <div class="ends"><span>Assembled</span><span>4 modules</span><span>Cartridges</span></div>
+        <table>
+          <tr><td>Base: galvanised sheet box, bins, drip tray, diverter</td><td>680×620×883 · ~22 kg (~16 kg with bins, tray out)</td></tr>
+          <tr><td>Head: deck, side walls, weighed flaps, actuator, column</td><td>680×620×690 · ~20 kg (~14 kg with liner, deck out)</td></tr>
+          <tr><td>Camera mast</td><td>L 300×340 · ~1 kg</td></tr>
+          <tr><td>Oil tower + control console</td><td>220×360×1,110 · ~8 kg</td></tr>
+        </table>
+        <p class="note">Rough estimates for the metal design (total ≈ 55 kg): base and head are two-person lifts. Ways to lighten them: <code>hardware/robot/design-review.md</code> (C1).</p>
+      </section>
+
+      <section class="card">
+        <h2>Wiring and electronics</h2>
+        <label class="row"><input type="checkbox" id="wires"> Show wiring and electronics</label>
+        <ul class="legend">
+          <li><i style="background:#2A2A2A"></i>W1 mains → IEC inlet → PSU</li>
+          <li><i style="background:#E8833A"></i>W2–W3 slack loop to the weighed part: actuator + flap switches</li>
+          <li><i style="background:#8A8F8C"></i>W4 jumper between the power and logic drawers</li>
+          <li><i style="background:#2FA35A"></i>W5 organics HX711 (digital, board at the cell)</li>
+          <li><i style="background:#E3B23C"></i>W6 oil tower, 6-pin plug J2 (HX711 + I²C)</li>
+          <li><i style="background:#8E5CC2"></i>W7 diverter servo + switches, 5-pin plug J1</li>
+          <li><i style="background:#2F7FCC"></i>W8 camera over a CSI ribbon, coupler J3 · <i style="background:#E06AA8;margin-left:6px"></i>W9 LED ring, J4</li>
+          <li><i style="background:#2BB3B3"></i>W10 console on the oil tower ("listo" button, display, LED, buzzer) · W13 foot pedal → tower</li>
+          <li><i style="background:#9BC53D"></i>W12 protective earth: a bonding lead across every module joint, braided strap to the weighed frame</li>
+        </ul>
+        <p class="note">Power drawer on the right, logic drawer on the left of the actuator, both above the linkage. Signal cables share a duct along the column's back wall. Cable list and pin plan: <code>hardware/robot/electronics/wiring.md</code></p>
+      </section>
+
+      <section class="card">
+        <h2>How it's held together</h2>
+        <table class="joints">
+          <tr><td>Base</td><td>0.9 mm galvanised sheet panels folded on the workshop bender; M5 bolts into rivnuts at the folded flanges, so it comes apart flat.</td></tr>
+          <tr><td>Frames</td><td>Welded 20 × 20 × 1.6 mm steel tube, epoxy-painted: head ring, weighed subframe, actuator bracket, mast, oil tower. Welds stay inside a module; modules bolt together.</td></tr>
+          <tr><td>Module joints</td><td>Alignment pins + M6 T-handle bolts; one keyed plug each.</td></tr>
+          <tr><td>Flap cartridges</td><td>Tube drops into open bearing blocks, quarter-turn caps; crank pin with an R-clip.</td></tr>
+          <tr><td>Actuator</td><td>Clevis pins with R-clips at both ends.</td></tr>
+          <tr><td>Panels</td><td>Slide into the profile slots; no screws.</td></tr>
+          <tr><td>Liners, bins, tray, crate</td><td>Lift or slide out by hand.</td></tr>
+          <tr><td>Electronics</td><td>Drawer in the column; plugs at every joint. Soldering only on the boards, at the bench.</td></tr>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>Liquids and hygiene</h2>
+        <label class="row"><input type="checkbox" id="drips"> Show where liquid goes</label>
+        <label class="row"><input type="checkbox" id="dirtmap"> Dirt map: how dirty each part gets</label>
+        <div class="dirt"><span style="background:var(--high)">Every delivery</span><span style="background:var(--med)">Splashes, drips, hands</span><span style="background:var(--low)">Stays clean</span></div>
+        <button id="cleanBtn">Cleaning mode</button>
+        <p class="note">Drip lip, seam wiper, drip collars on the tubes, trough diverter that rests on the invalid bin, drip tray, servo behind a splash wall. Reviews: <code>hardware/robot/hygiene-review.md</code></p>
+      </section>
+
+      <section class="card">
+        <h2>Trapdoor</h2>
+        <label class="row" for="stroke">Actuator stroke</label>
+        <input type="range" id="stroke" min="0" max="140" step="1" value="0">
+        <div class="readouts">
+          <div class="ro"><span>Stroke</span><strong id="roStroke">0 mm</strong></div>
+          <div class="ro"><span>Flap angle</span><strong id="roAngle">0°</strong></div>
+          <div class="ro"><span>Diverter</span><strong id="roDiv">invalid</strong></div>
+        </div>
+        <p class="note">Over-centre lock (v18): crank 27 mm at 125°, Ø12 tube links 266 mm, yoke guided on both sides between a bottom stop (the lock) and a top stop (end of travel). Closed, the links sit just past horizontal, so weight on the flaps pushes the yoke into its stop, not into the 150 mm actuator. 140 mm of stroke opens the flaps to 85° (bumpers at 87°). Flaps: sealed stainless boxes (1.2 mm top, 25 mm folds, 1 mm bottom), TIG-welded to Ø25 × 1.5 stainless tubes; ≈ 0.2 mm twist at the front with 3.5 kg.</p>
+      </section>
+
+      <section class="card">
+        <h2>View</h2>
+        <label class="row"><input type="checkbox" id="xray" checked> See inside the body</label>
+        <label class="row"><input type="checkbox" id="fov" checked> Camera field of view</label>
+      </section>
+
+      <section class="card">
+        <h2>Assumed dimensions</h2>
+        <table>
+          <tr><td>Drop surface</td><td>500 × 494 mm</td></tr>
+          <tr><td>Deck height · flaps</td><td>920 · 914 mm</td></tr>
+          <tr><td>Footprint incl. oil tower</td><td>900 × 620 mm</td></tr>
+          <tr><td>Console (on the oil tower) · foot pedal</td><td>≈ 1,110 mm · floor, front right of centre</td></tr>
+          <tr><td>Side walls</td><td>60 mm · flared 15°</td></tr>
+          <tr><td>Camera arm from the floor</td><td>1,950 mm</td></tr>
+          <tr><td>Bins, each</td><td>280 × 520 × 250 mm</td></tr>
+          <tr><td>Diverter reach · slope</td><td>±200 mm · 42°</td></tr>
+          <tr><td>Oil bottle (standard)</td><td>1 L · Ø80 mm</td></tr>
+        </table>
+        <p class="note">Working values, not a frozen design. Camera height assumes a 41° narrow field of view (unverified). Floor grid = 100 mm.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+if(!window.THREE||!THREE.OrbitControls){document.getElementById('err').style.display='flex';return}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const D2R=Math.PI/180;
+
+/* ---------- geometry (mm). Linkage = mockup/linkage.py with a = 250 ---------- */
+const A=250, R=27, AL=125, OC=0.5, OPEN=85;          /* v18 (decision 33): over-centre lock with a 27 mm crank at 125 deg, toggle 0.5 deg above level */
+const LL=A-R*Math.cos((AL+OC)*D2R);                  /* link 257.8 mm: horizontal at the toggle point */
+const Y0=900, TUBE=12.5, PLATE=1.2, SURF=Y0+TUBE+PLATE, DECK=SURF+6;   /* v16: 1.2 mm flap sheet (decision 30) */   /* v12: fixed deck 6 mm above the flaps (hygiene H1) */    /* 1 mm stainless flap sits on top of the tube */
+const ZF=-36, ZB=-530, ZC=(ZF+ZB)/2;         /* v11: flaps 494 long, 6 mm end gaps to the fixed liner */
+const ZL=-580;
+const ACT_BOTTOM=1089, ACT_TOP=1339;          /* v18: 150 mm stroke actuator (longer body) */
+const CAM={x:0,y:1935,z:ZC};                 /* arm at ~1.95 m from the floor: clear of heads (design review A1) */
+const DIV={y:375, len:269, tail:40, valid:138, invalid:42};
+const BIN={y0:90,y1:340,z0:-545,z1:-25,inner:20,outer:300};
+const OIL={x:480, cz:-120, sz:-300, cupR:52, cupBot:850, crate:{x0:365,x1:535,y0:90,y1:330,z0:-385,z1:-55}};
+
+/* ---------- renderer / scene ---------- */
+const view=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+view.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(35,1,10,20000);
+camera.position.set(1900,2050,1850);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.target.set(100,950,-300); controls.enableDamping=true;
+controls.maxPolarAngle=Math.PI*0.495; controls.minDistance=300; controls.maxDistance=7000;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8c918e,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.85);
+sun.position.set(1400,3000,1700); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-1600,right:1600,top:1600,bottom:-1600,near:500,far:7000});
+scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.ShadowMaterial({opacity:.16}));
+floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; floor.userData.noZone=true; scene.add(floor);
+let grid=null;
+
+/* ---------- materials ---------- */
+const std=o=>new THREE.MeshStandardMaterial(o);
+const M={
+  deck:std({color:0xCDD2D5,metalness:.7,roughness:.32}),                 /* stainless 304 */
+  ss:std({color:0xC9CED3,metalness:.75,roughness:.3}),
+  paint:std({color:0x3D4446,metalness:.3,roughness:.6}),                 /* epoxy-painted welded steel tube */
+  hdpe:std({color:0xF4F3EC,roughness:.55}),
+  base:std({color:0x9AA19D,roughness:.8}),
+  shell:std({color:0xE7DFC9,roughness:.85,transparent:true,opacity:.14,depthWrite:false}),
+  feet:std({color:0x2B2F2D,roughness:.8}),
+  steel:std({color:0xC9CED1,metalness:.55,roughness:.35}),
+  shaft:std({color:0x8D9397,metalness:.7,roughness:.3}),
+  alu:std({color:0xAEB4B8,metalness:.5,roughness:.45}),
+  link:std({color:0xD8643A,roughness:.5}),
+  act:std({color:0x2D3236,roughness:.5}),
+  pvc:std({color:0xC9CED3,metalness:.6,roughness:.35,transparent:true,opacity:.3,depthWrite:false}),  /* stainless liner / galvanised splash wall, shown see-through */
+  column:std({color:0xE7DFC9,roughness:.85,transparent:true,opacity:.22,depthWrite:false}),
+  cam:std({color:0x1B1F22,roughness:.4}),
+  led:std({color:0xFFF3D2,emissive:0xFFE9B0,emissiveIntensity:.35}),
+  button:std({color:0x1E7652,emissive:0x1E7652,emissiveIntensity:.15,roughness:.4}),
+  binV:std({color:0x3E9B6A,roughness:.7,transparent:true,opacity:.45,depthWrite:false}),
+  binI:std({color:0xB0543F,roughness:.7,transparent:true,opacity:.45,depthWrite:false}),
+  divider:std({color:0xC9CED3,metalness:.7,roughness:.32,side:THREE.DoubleSide}),
+  cup:std({color:0xF0F2F1,roughness:.35,side:THREE.DoubleSide}),
+  copper:std({color:0xC77B3A,metalness:.7,roughness:.35}),
+  crate:std({color:0x4A5450,roughness:.8,transparent:true,opacity:.55,depthWrite:false}),
+  rubber:std({color:0x1D1F1E,roughness:.9}),
+  tray:std({color:0xC9CED3,metalness:.7,roughness:.32}),
+  pcb:std({color:0x1F6B3A,roughness:.6}),
+  pcbBlue:std({color:0x1F4E9E,roughness:.6}),
+  pcbRed:std({color:0xA8322D,roughness:.6}),
+  term:std({color:0x2E8B57,roughness:.7}),
+  whiteBox:std({color:0xE6E8E6,roughness:.6}),
+  duct:std({color:0x9AA19D,roughness:.8,transparent:true,opacity:.35,depthWrite:false}),
+  ghost:std({color:0x9AA39E,roughness:.9,transparent:true,opacity:.07,depthWrite:false}),
+  panel:std({color:0xB4BABD,metalness:.6,roughness:.45,transparent:true,opacity:.22,depthWrite:false}),  /* galvanised 0.9 mm */
+  fov:new THREE.LineBasicMaterial({color:0x3B82C4,transparent:true,opacity:.7}),
+  fovPlane:new THREE.MeshBasicMaterial({color:0x3B82C4,transparent:true,opacity:.10,depthWrite:false,side:THREE.DoubleSide}),
+  edge:new THREE.LineBasicMaterial({color:0x56655D,transparent:true,opacity:.45}),
+};
+
+/* ---------- helpers ---------- */
+function box(x0,x1,y0,y1,z0,z1,mat,parent,edges){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat);
+  m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+  m.castShadow=!mat.transparent; m.receiveShadow=true;
+  (parent||scene).add(m);
+  if(edges){m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),M.edge))}
+  return m;
+}
+function seg(x1,y1,x2,y2,z0,z1,th,mat){   /* flat strip between two points in the x-y plane */
+  const L=Math.hypot(x2-x1,y2-y1), m=new THREE.Mesh(new THREE.BoxGeometry(L,th,z1-z0),mat);
+  m.position.set((x1+x2)/2,(y1+y2)/2,(z0+z1)/2); m.rotation.z=Math.atan2(y2-y1,x2-x1); m.castShadow=!mat.transparent; scene.add(m); return m}
+function cylZ(x,y,z0,z1,r,mat){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,Math.abs(z1-z0),24),mat);m.rotation.x=Math.PI/2;m.position.set(x,y,(z0+z1)/2);m.castShadow=true;scene.add(m);return m}
+function cylY(x,y0,y1,z,r,mat){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,Math.abs(y1-y0),24),mat);m.position.set(x,(y0+y1)/2,z);m.castShadow=true;scene.add(m);return m}
+function Z(zone,...objs){objs.flat().forEach(o=>o.traverse(c=>{if(c.isMesh)c.userData.zone=zone}));return objs.flat()}
+/* cartridges: a group that comes out as one piece in the second stage of "Take apart" */
+const CART={};
+function cart(name,dir,...objs){const g=new THREE.Group();g.userData.dir=new THREE.Vector3(...dir);objs.flat().forEach(o=>g.add(o));scene.add(g);CART[name]=g;return g}
+
+/* ================= BASE: flat-pack box of 0.9 mm galvanised sheet, folded on the bender (drawn 1.5 mm) ================= */
+[[-320,-20],[320,-20],[-320,-600],[320,-600]].forEach(([x,z])=>Z('low',cylY(x,0,60,z,14,M.feet)));
+const shellParts=[];
+const bottom=box(-340,340,66.5,68,-620,0,M.panel,null,true);
+const pL=box(-340,-338.5,68,883,-618.5,-1.5,M.panel,null,true), pR=box(338.5,340,68,883,-618.5,-1.5,M.panel,null,true);
+const pB=box(-340,340,68,883,-620,-618.5,M.panel,null,true);
+const collar=[box(-332,332,875,883,-60,-4,M.panel,null,true),box(-332,332,875,883,-612,-552,M.panel,null,true),
+  box(-332,-272,875,883,-552,-60,M.panel,null,true),box(272,332,875,883,-552,-60,M.panel,null,true)];
+const rail=box(-332,332,360,440,-12,-4,M.panel,null,true);           /* front rail: stiffens the open front, carries the diverter's front bearing */
+shellParts.push(bottom,pL,pR,pB,...collar,rail);
+Z('med',bottom,collar,rail); Z('low',pL,pR,pB);
+/* knock-down joints: folded flanges bolted together with M5 into rivnuts (strips below stand for the flanges) */
+const angL=[box(-328,-308,72,92,-590,-550,M.alu),box(-328,-308,72,92,-60,-20,M.alu),box(-328,-308,851,871,-590,-550,M.alu),box(-328,-308,851,871,-60,-20,M.alu)];
+const angR=[box(308,328,72,92,-590,-550,M.alu),box(308,328,72,92,-60,-20,M.alu),box(308,328,851,871,-590,-550,M.alu),box(308,328,851,871,-60,-20,M.alu)];
+const angB=[box(-250,-210,72,92,-608,-588,M.alu),box(210,250,72,92,-608,-588,M.alu),box(-250,-210,851,871,-608,-588,M.alu),box(210,250,851,871,-608,-588,M.alu)];
+Z('low',angL,angR,angB);
+const door=box(-328,328,90,868,0,5,M.shell,null,true); shellParts.push(door); Z('low',door);
+const handle=box(-8,8,640,820,5,20,M.alu); Z('med',handle);
+cart('panelL',[-300,0,0],pL,angL); cart('panelR',[300,0,0],pR,angR); cart('panelB',[0,0,-300],pB,angB);
+cart('collar',[0,110,0],collar).userData.mod='base'; cart('rail',[0,0,260],rail); cart('door',[-720,0,150],door,handle);
+/* drip tray folded from stainless, raised lip (holds ~6 L) */
+cart('tray',[0,0,430],Z('med',box(-305,305,80,90,-562,-13,M.tray),box(-305,-301,90,110,-562,-13,M.tray),box(301,305,90,110,-562,-13,M.tray),
+  box(-301,301,90,110,-562,-558,M.tray),box(-301,301,90,110,-17,-13,M.tray)));
+function bin(x0,x1,mat){const t=4,{y0,y1,z0,z1}=BIN;
+  return Z('high',box(x0,x1,y0,y0+t,z0,z1,mat),box(x0,x0+t,y0,y1,z0,z1,mat),box(x1-t,x1,y0,y1,z0,z1,mat),
+    box(x0,x1,y0,y1,z0,z0+t,mat),box(x0,x1,y0,y1,z1-t,z1,mat))}
+cart('binI',[0,0,1000],bin(-BIN.outer,-BIN.inner,M.binI)); cart('binV',[0,0,1000],bin(BIN.inner,BIN.outer,M.binV));
+/* trough diverter (folded stainless): lift-off plate with end walls and a rolled top edge, on a keyed axle; servo behind the splash wall */
+const divG=new THREE.Group(); divG.position.set(0,DIV.y,ZC); scene.add(divG);
+{const L=DIV.len+DIV.tail, cx=(DIV.len-DIV.tail)/2;
+ const add=(geo,x,y,z)=>{const m=new THREE.Mesh(geo,M.divider);m.position.set(x,y,z);m.castShadow=true;divG.add(m)};
+ add(new THREE.BoxGeometry(L,8,490),cx,0,0);
+ add(new THREE.BoxGeometry(L,80,5),cx,0,242); add(new THREE.BoxGeometry(L,80,5),cx,0,-242);   /* end walls, both faces */
+ const bead=new THREE.Mesh(new THREE.CylinderGeometry(12,12,490,16),M.divider); bead.rotation.x=Math.PI/2; bead.position.x=DIV.len; divG.add(bead);}
+let divAngle=DIV.invalid; divG.rotation.z=divAngle*D2R;
+const axle=cylZ(0,DIV.y,-556,-20,6,M.shaft),   /* Ø12 stainless (engineering check) */ servo=box(-24,24,350,400,-585,-552,M.act);
+Z('high',divG,axle); Z('med',servo);
+cart('diverter',[0,150,900],divG,axle,servo);
+Z('med',box(-320,320,110,640,-552,-548,M.pvc));   /* splash wall: 3-4 mm HDPE */
+
+/* ================= HEAD ================= */
+/* top ring + deck (screwed from below, nothing on the top face) */
+Z('low',box(-340,340,883,903,-20,0,M.paint),box(-340,340,883,903,-620,-600,M.paint),box(-340,-320,883,903,-600,-20,M.paint),box(320,340,883,903,-600,-20,M.paint));
+/* v11: >= 3.5 mm between every FIXED part (deck, lips, liner, head ring) and every WEIGHED part (tubes, housings, flaps, subframe) */
+const deckParts=Z('med',box(-340,-268,903,DECK,-620,0,M.deck),box(268,340,903,DECK,-620,0,M.deck),   /* drawing: side strips slope >= 3 deg to the opening */
+  box(-268,268,903,DECK,-22,0,M.deck),box(-228,228,903,DECK,-542,-538,M.deck));
+/* drip lips (v12, hygiene H1/H5): the deck sheet carried flush past each edge of the opening, so every edge steps DOWN
+   onto the flaps; a 1.5 mm drip nose ends 3.5 mm above them. Front and back lips span the full width. Spills and crumbs go over the edge onto the flaps, never
+   into the weighing gap. The front lip spans the full width and so also hoods the two front bearings. The lips lift
+   off with the deck strips (locating pins, no screws) for the weekly flap removal. */
+const lipParts=Z('med',
+  box(-268,-246,SURF+5,DECK,-526,-41,M.deck),box(-246,-244,SURF+3.5,DECK,-526,-41,M.deck),
+  box(246,268,SURF+5,DECK,-526,-41,M.deck),box(244,246,SURF+3.5,DECK,-526,-41,M.deck),
+  box(-268,268,SURF+5,DECK,-39,-22,M.deck),box(-268,268,SURF+3.5,DECK,-41,-39,M.deck),
+  box(-268,268,SURF+5,DECK,-542,-528,M.deck),box(-268,268,SURF+3.5,DECK,-528,-526,M.deck));   /* full width: also hoods the back corners over the tubes */
+/* weighed subframe + load cell + open-top bearing blocks */
+const subframe=Z('med',box(-300,-280,858,878,-560,-5,M.paint),box(280,300,858,878,-560,-5,M.paint),
+  box(-300,300,858,878,-25,-5,M.paint),box(-300,300,858,878,-560,-541,M.paint));
+Z('med',box(278,302,822,856,-370,-190,M.steel));   /* load cell: links the weighed and the fixed frame */
+[-A,A].forEach(x=>subframe.push(...Z('med',box(x-14.5,x+14.5,885.5,914.5,-34,-26,M.alu),box(x-14.5,x+14.5,885.5,914.5,-556,-546,M.alu),
+  box(x-14,x+14,874,885.5,-34,-25,M.paint),box(x-14,x+14,878,885.5,-556,-546,M.paint))));   /* bearing housings + brackets */
+/* lift-out drop-shaft liner (folded 1 mm stainless U) with curved side deflectors that catch what falls off the flap tips */
+/* v10: two L-halves (each fits a sink), hung by tabs from the FIXED deck, so the weighed empty load drops to ~8.5 kg */
+const linerHalf=s=>{const h=[box(s<0?-269:268,s<0?-268:269,640,903,-537,-29,M.pvc),
+    box(s<0?-268:0,s<0?0:268,640,868,-30,-29,M.pvc),box(s<0?-268:0,s<0?0:268,640,868,-537,-536,M.pvc),   /* end walls stop below the tubes */
+    seg(s*268,655,s*240,615,ZB,ZF,2,M.ss),seg(s*240,615,s*190,568,ZB,ZF,2,M.ss)];
+  [-460,-100].forEach(z=>h.push(box(s<0?-290:268,s<0?-268:290,896,903,z-20,z+20,M.ss)));   /* hanger tabs under the deck (slotted) */
+  return h};
+const linerL=linerHalf(-1), linerR=linerHalf(1);
+Z('high',linerL,linerR); cart('linerL',[-230,350,0],linerL); cart('linerR',[230,350,0],linerR);
+/* flap cartridges: 1 mm stainless with folded edges on a steel torque tube, 3 U-bolt clamps, drip collars, crank */
+const flapL=new THREE.Group(), flapR=new THREE.Group();
+flapL.position.set(-A,Y0,ZC); flapR.position.set(A,Y0,ZC); scene.add(flapL,flapR);
+[[flapL,1],[flapR,-1]].forEach(([g,s])=>{
+  const w=A-1.5;
+  const add=(geo,x,y,z,mat,rx)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;m.castShadow=true;m.receiveShadow=true;g.add(m);if(geo.type==='CylinderGeometry'&&rx)m.userData.roundZ=true;return m};
+  add(new THREE.BoxGeometry(w,PLATE,ZF-ZB),s*w/2,TUBE+PLATE/2,0,M.ss);
+  add(new THREE.BoxGeometry(1.5,25,ZF-ZB),s*(w-0.75),TUBE+PLATE-12.5,0,M.ss);                         /* folded seam edge, 20 mm (v15) */
+  [1,-1].forEach(e=>add(new THREE.BoxGeometry(w,25,1.5),s*w/2,TUBE+PLATE-12.5,e*((ZF-ZB)/2-0.75),M.ss));  /* folded ends, 25 mm (v19) */
+  add(new THREE.BoxGeometry(w-TUBE,1,ZF-ZB),s*(w+TUBE)/2,TUBE+PLATE-25,0,M.ss);   /* v20 (decision 35): 1 mm bottom sheet, sealed box flap (welded to the folds and the tube) */
+  add(new THREE.CylinderGeometry(TUBE,TUBE,563,24),0,0,(-27-590)/2-ZC,M.shaft,Math.PI/2);
+  /* v17 (decision 32): no clamps: each flap is TIG-welded to its stainless tube along its length (the FEA showed clamps overstress the sheet) */
+  [ZF+1,ZB-3].forEach(z=>add(new THREE.CylinderGeometry(14,14,1.5,24),0,0,z-ZC,M.rubber,Math.PI/2));   /* drip collars in the end gaps, inside the liner, so they drip into the shaft (v12, hygiene H6) */
+  if(s<0)add(new THREE.BoxGeometry(6,8,ZF-ZB),s*(w+3),TUBE+PLATE-4,0,M.rubber);                       /* seam wiper */
+});
+Z('high',flapL,flapR);
+cart('flapL',[-340,220,0],flapL); cart('flapR',[340,220,0],flapR);
+/* column cover, actuator bracket (from the WEIGHED subframe), actuator, electronics drawer */
+const cover=box(-290,290,850,1390,-620,-542,M.column,null,true);   /* v18: column 60 mm taller for the 150 mm actuator */ Z('low',cover); cart('cover',[0,0,-260],cover);
+Z('low',box(-70,70,858,878,-600,-541,M.paint),box(-70,-50,878,ACT_TOP+12,-600,-580,M.paint),box(50,70,878,ACT_TOP+12,-600,-580,M.paint));
+const actBody=cylY(0,ACT_BOTTOM,ACT_TOP,ZL,18,M.act), actTop=box(-70,70,ACT_TOP,ACT_TOP+12,-600,-568,M.paint);
+Z('low',actBody,actTop); cart('actuator',[0,260,0],actBody,actTop);
+/* electronics: two drawers in the dry column, above the linkage (y > 1090) */
+const EL=(...o)=>{const a=o.flat();a.forEach(x=>x.traverse(c=>{if(c.isMesh){c.userData.elec=true;c.userData.zone='low'}}));return a};
+const drawerL=EL(box(-282,-78,1095,1322,-616,-610,M.duct),
+  box(-270,-185,1225,1281,-610,-586,M.pcb), box(-245,-210,1240,1266,-586,-580,M.alu),        /* Pi 5 + cooler */
+  box(-170,-145,1250,1270,-610,-603,M.pcbBlue),                                              /* ADS1115 */
+  box(-170,-130,1288,1312,-610,-602,M.pcb), box(-158,-142,1312,1318,-608,-600,M.act),        /* CSI-to-HDMI */
+  box(-270,-160,1110,1190,-610,-585,M.whiteBox),                                             /* 4G router */
+  box(-150,-95,1105,1220,-610,-597,M.term));                                                 /* terminal strip */
+const drawerP=EL(box(78,282,1095,1322,-616,-610,M.duct),
+  box(175,273,1110,1309,-610,-568,M.alu),                                                    /* PSU 12 V 10 A */
+  box(95,140,1248,1300,-610,-598,M.pcbRed), box(100,135,1256,1292,-598,-582,M.alu),          /* BTS7960 + heatsink */
+  box(95,146,1188,1216,-610,-600,M.pcbBlue), box(100,141,1192,1212,-600,-591,M.alu),         /* XL4015 + heatsink */
+  box(95,140,1145,1168,-610,-601,M.pcbBlue),                                                 /* buck 6 V */
+  box(95,122,1110,1127,-610,-603,M.pcb),                                                     /* MOSFET */
+  box(150,166,1110,1165,-610,-596,M.act),                                                    /* fuses */
+  box(148,170,1175,1300,-610,-597,M.term));                                                  /* terminal strip */
+cart('drawerL',[0,0,-520],drawerL); cart('drawerP',[0,0,-520],drawerP);
+EL(box(-255,-200,868,902,-628,-616,M.act),                                                   /* IEC inlet */
+  box(-288,288,898,926,-618,-602,M.duct),                                                    /* signal duct */
+  box(322,338,828,852,-310,-275,M.pcb),                                                      /* HX711 organics, at the cell */
+  box(-210,-190,878,892,-552,-538,M.act), box(-180,-160,878,892,-552,-538,M.act),            /* flap switches (weighed) */
+  box(-62,-44,392,406,-584,-570,M.act), box(44,62,392,406,-584,-570,M.act),                  /* diverter switches */
+  box(292,312,840,860,-606,-590,M.act),                                                      /* J1 GX16-5 base/head */
+  box(-30,-10,1330,1340,-598,-584,M.act), box(10,26,1330,1340,-598,-584,M.act));             /* J3 HDMI, J4 LED */
+EL(box(395,445,790,806,-100,-70,M.pcb), box(395,445,770,786,-100,-70,M.pcbBlue),             /* oil HX711 + FDC2214 */
+  box(343,355,858,882,-392,-368,M.act));                                                     /* J2 GX16-10 (v14: also carries the console) */
+/* v15: crank = stainless disc welded to the tube's back end, pin 11 mm off the axis */
+const mkCrank=()=>{const g=new THREE.Group();const d=new THREE.Mesh(new THREE.CylinderGeometry(15,15,6,28),M.link);d.rotation.x=Math.PI/2;g.add(d);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(R+9,16,6),M.link);arm.position.x=(R+9)/2;g.add(arm);   /* v18: crank lever (clevis), pin 27 mm from the axis */
+  const pn=new THREE.Mesh(new THREE.CylinderGeometry(4,4,18,12),M.steel);pn.rotation.x=Math.PI/2;pn.position.x=R;g.add(pn);scene.add(g);return g};
+const crankL=mkCrank(), crankR=mkCrank();
+const linkGeo=new THREE.CylinderGeometry(6,6,LL,12); linkGeo.rotateZ(Math.PI/2);   /* v15: Ø12 x 1.5 tube links (they carry the lock in compression) */
+const linkL=new THREE.Mesh(linkGeo,M.link), linkR=new THREE.Mesh(linkGeo,M.link);
+[linkL,linkR].forEach(l=>{const tb=new THREE.Mesh(new THREE.CylinderGeometry(7,7,46,12),M.steel);tb.rotation.z=Math.PI/2;l.add(tb)});  /* turnbuckle: ±5 mm length adjustment */
+[linkL,linkR].forEach(l=>{l.castShadow=true;scene.add(l)});
+const yoke=new THREE.Mesh(new THREE.CylinderGeometry(6,6,24,16),M.shaft); yoke.rotation.x=Math.PI/2; scene.add(yoke);
+const rod=new THREE.Mesh(new THREE.CylinderGeometry(6,6,1,16),M.steel); scene.add(rod);
+Z('low',crankL,crankR,linkL,linkR,yoke,rod);
+/* v13 (decision 24): side walls, 60 mm, flared 15 deg outwards, folded up from the deck sheet, open flange on top.
+   Fixed parts: waste leaning on them is partly unweighed, so the flare makes it slide back onto the flaps (mock-up test). */
+const WALL_H=60, WALL_X=268+WALL_H*Math.tan(15*D2R);
+const wallParts=[];
+[-1,1].forEach(s=>wallParts.push(seg(s*268,DECK,s*WALL_X,DECK+WALL_H,-542,-2,1,M.deck),
+  seg(s*WALL_X,DECK+WALL_H,s*(WALL_X+10),DECK+WALL_H,-542,-2,1,M.deck)));
+Z('high',wallParts);
+
+/* v14 (decision 26): control console on the OIL TOWER's front-left corner, standing on the tower frame (no cantilever),
+   next to the opening; it detaches with the tower. Sloped stainless shell, face ~30 deg towards the user, top ~1.11 m. */
+const consoleParts=[];
+let fbLed;   /* console feedback LED; the organics cycle flashes it when the photo is taken */
+{const sh=new THREE.Shape([new THREE.Vector2(45,DECK),new THREE.Vector2(215,DECK),new THREE.Vector2(215,1110),new THREE.Vector2(45,1010)]);
+ const shell=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:78,bevelEnabled:false}),M.ss);
+ shell.rotation.y=Math.PI/2; shell.position.x=341; shell.castShadow=true; scene.add(shell); consoleParts.push(shell);
+ const face=new THREE.Group(); face.position.set(380,1060,-130); face.rotation.x=Math.atan2(100,170); scene.add(face); consoleParts.push(face);
+ const fadd=(geo,x,y,z,mat)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;face.add(m);return m};
+ fadd(new THREE.CylinderGeometry(19,19,4,32),-10,2,45,M.alu);                                    /* IP65 button bezel, through the stainless face */
+ fadd(new THREE.CylinderGeometry(12,12,8,32),-10,6,45,M.button);                                  /* "listo" button */
+ fbLed=fadd(new THREE.CylinderGeometry(5,5,3,16),26,2,45,std({color:0xE0A54A,emissive:0xE0A54A,emissiveIntensity:.2}));  /* feedback LED */
+ fadd(new THREE.BoxGeometry(66,3,44),0,1.5,-35,M.cam);                                            /* display pocket, gasketed window */
+ fadd(new THREE.BoxGeometry(56,1,30),0,3.3,-35,std({color:0x0b2a1e,emissive:0x1f7a52,emissiveIntensity:.6}));
+ consoleParts.push(
+   box(372,388,893,903,-39,-31,M.act),                                                             /* spatula hook under the tower's front edge */
+   box(368,392,790,893,-39.5,-36.5,M.ss));                                                         /* spatula, hanging flat against the tower's front panel */
+ Z('med',consoleParts);}
+cart('console',[260,0,0],consoleParts);
+/* foot pedal: IP-rated momentary foot switch on a plate fixed to the base front, right of centre (right foot); cable to the tower (J5) */
+const pedalParts=Z('med',box(60,200,0,6,4,170,M.ss),box(75,185,6,34,22,150,M.act),box(78,182,34,38,26,146,M.rubber));
+cart('pedal',[0,0,260],pedalParts).userData.mod='base';
+Z('med',box(-340,340,DECK,DECK+10,-2,0,M.deck),box(-340,-338,DECK,DECK+10,-620,0,M.deck),box(338,340,DECK,DECK+10,-620,0,M.deck));
+cart('handlesHead',[0,0,0],Z('low',box(-354,-340,885,900,-560,-440,M.paint),box(340,354,885,900,-560,-440,M.paint))).userData.mod='head';
+cart('handlesBase',[0,0,0],Z('low',box(-354,-340,700,715,-560,-440,M.paint),box(340,354,700,715,-560,-440,M.paint))).userData.mod='base';
+
+/* ================= MAST ================= */
+Z('low',box(-10,10,1330,CAM.y+40,-600,-580,M.paint),box(-10,10,CAM.y+20,CAM.y+40,-600,ZC+12,M.paint));
+const ring=new THREE.Mesh(new THREE.TorusGeometry(60,5,12,48),M.led); ring.rotation.x=Math.PI/2; ring.position.set(0,CAM.y+8,CAM.z); scene.add(ring);
+const camHead=[box(-16,16,CAM.y+6,CAM.y+20,ZC-16,ZC+16,M.cam),cylY(0,CAM.y-6,CAM.y+6,CAM.z,7,M.cam),ring];
+Z('low',camHead); cart('camera',[0,160,0],camHead);
+
+/* ================= OIL TOWER ================= */
+[[550,-50],[550,-390]].forEach(([x,z])=>{Z('low',cylY(x,0,60,z,14,M.feet),box(x-10,x+10,60,903,z-10,z+10,M.paint))});
+Z('low',box(340,560,883,903,-60,-40,M.paint),box(340,560,883,903,-400,-380,M.paint),box(540,560,883,903,-380,-60,M.paint));
+Z('med',box(340,560,60,80,-400,-40,M.base));
+const towerShell=[box(558.5,560,80,883,-380,-60,M.panel,null,true),box(340,540,80,883,-41.5,-40,M.panel,null,true),box(340,540,80,883,-400,-398.5,M.panel,null,true)];  /* galvanised, from the base sheet's offcut */
+Z('low',towerShell); shellParts.push(...towerShell);
+Z('med',box(340,420,903,DECK,-400,-40,M.deck),box(540,560,903,DECK,-400,-40,M.deck),
+  box(420,540,903,DECK,-60,-40,M.deck),box(420,540,903,DECK,-235,-180,M.deck),box(420,540,903,DECK,-400,-365,M.deck));   /* v14: cradle + slot moved 30 mm right */
+const cupWall=new THREE.Mesh(new THREE.CylinderGeometry(OIL.cupR,OIL.cupR,85,40,1,true),M.cup);
+cupWall.position.set(OIL.x,OIL.cupBot+42.5,OIL.cz); scene.add(cupWall);
+const cupBase=cylY(OIL.x,OIL.cupBot,OIL.cupBot+3,OIL.cz,OIL.cupR,M.cup);
+Z('high',cupWall,cupBase); cart('cupLiner',[0,420,0],cupWall,cupBase);
+const cradle=new THREE.Mesh(new THREE.CylinderGeometry(OIL.cupR+5,OIL.cupR+5,60,40,1,true),std({color:0xAEB4B8,metalness:.5,roughness:.45,side:THREE.DoubleSide}));
+cradle.position.set(OIL.x,OIL.cupBot+28,OIL.cz); scene.add(cradle);
+const cradleParts=[cradle,box(OIL.x-58,OIL.x+58,OIL.cupBot-8,OIL.cupBot,OIL.cz-58,OIL.cz+58,M.alu),box(OIL.x-12,OIL.x+12,OIL.cupBot-34,OIL.cupBot-8,OIL.cz-70,OIL.cz+40,M.steel)];
+[-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.CylinderGeometry(OIL.cupR+6.5,OIL.cupR+6.5,26,24,1,true,s>0?Math.PI*0.15:Math.PI*1.15,Math.PI*0.7),M.copper);
+  e.position.set(OIL.x,OIL.cupBot+18,OIL.cz); scene.add(e); cradleParts.push(e)});
+Z('med',cradleParts); cart('cradle',[0,220,0],cradleParts);
+const lidG=new THREE.Group(); lidG.position.set(OIL.x,DECK-2,OIL.sz-64); scene.add(lidG);
+const lid=new THREE.Mesh(new THREE.BoxGeometry(126,4,126),std({color:0xD9DEDB,roughness:.6})); lid.position.z=63; lid.castShadow=true; lidG.add(lid);
+Z('med',lidG); cart('lid',[0,120,0],lidG);
+const c=OIL.crate, t=5;
+const crateParts=Z('med',box(c.x0,c.x1,c.y0,c.y0+t,c.z0,c.z1,M.crate),box(c.x0,c.x0+t,c.y0,c.y1,c.z0,c.z1,M.crate),box(c.x1-t,c.x1,c.y0,c.y1,c.z0,c.z1,M.crate),
+  box(c.x0,c.x1,c.y0,c.y1,c.z0,c.z0+t,M.crate),box(c.x0,c.x1,c.y0,c.y1,c.z1-t,c.z1,M.crate));
+const crateG=cart('crate',[330,0,0],crateParts);
+
+/* ================= overlays: camera view, drip paths ================= */
+const fovG=new THREE.Group(); scene.add(fovG);
+{const pts=[]; [[-A,ZF],[A,ZF],[A,ZB],[-A,ZB]].forEach(([x,z])=>pts.push(new THREE.Vector3(CAM.x,CAM.y-6,CAM.z),new THREE.Vector3(x,SURF+1,z)));
+ fovG.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),M.fov));
+ const fp=new THREE.Mesh(new THREE.PlaneGeometry(2*A,ZF-ZB),M.fovPlane); fp.rotation.x=-Math.PI/2; fp.position.set(0,SURF+2,ZC); fp.userData.noZone=true; fovG.add(fp);}
+const dripG=new THREE.Group(); dripG.visible=false; scene.add(dripG);
+const dripMat=new THREE.LineDashedMaterial({color:0x2F7FCC,dashSize:14,gapSize:8});
+const coneMat=new THREE.MeshBasicMaterial({color:0x2F7FCC});
+function dripPath(pts){
+  const v=pts.map(p=>new THREE.Vector3(...p)); const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(v),dripMat); l.computeLineDistances(); dripG.add(l);
+  const a=v[v.length-2], b=v[v.length-1], cone=new THREE.Mesh(new THREE.ConeGeometry(9,26,12),coneMat);
+  cone.position.copy(b); cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize()); cone.userData.noZone=true; dripG.add(cone);
+}
+dripPath([[-140,SURF+3,-200],[-3,SURF-8,-200],[0,600,-200],[10,384,-200],[-28,348,-200],[-150,130,-200]]);          /* seam seepage → diverter at rest → invalid bin */
+dripPath([[-320,DECK+3,-380],[-250,DECK+2,-380],[-245,SURF+3,-380],[-240,SURF+1,-380],[-215,SURF+1,-380]]);                                               /* deck spill → drip lip → onto the flap */
+dripPath([[-250,888,-60],[-250,880,-40],[-250,700,-40]]);                                                            /* liquid along the tube → drip collar → shaft */
+dripPath([[244,700,-300],[226,630,-300],[200,575,-300],[150,520,-300]]);                                             /* off a flap tip → curved deflector → diverter */
+dripPath([[296,330,-120],[312,300,-120],[312,96,-120]]);                                                             /* bin overflow / leaking liner → drip tray */
+
+/* ================= wiring overlay ================= */
+const wiringG=new THREE.Group(); wiringG.visible=false; scene.add(wiringG);
+function cable(pts,col,r){
+  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)),false,'centripetal');
+  const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(40,pts.length*18),r||3,8,false),std({color:col,roughness:.6}));
+  m.userData.noZone=true; m.userData.wire=true; wiringG.add(m); return m}
+const CY=CAM.y;
+cable([[-228,885,-616],[-228,900,-600],[-272,1000,-560],[-272,1322,-560],[0,1328,-556],[200,1322,-560],[230,1312,-575]],0x2A2A2A,4.2);          /* W1 mains */
+cable([[150,1280,-597],[130,1318,-560],[60,1318,-552],[40,1215,-552],[26,1240,-562],[18,1282,-572],[-60,1286,-578],[-60,1100,-578],
+  [-60,905,-578],[-120,893,-560],[-195,892,-546]],0xE8833A,3.6);                                                                               /* W2-W3 slack loop */
+cable([[148,1300,-597],[100,1312,-548],[-100,1312,-548],[-148,1300,-597]],0x8A8F8C,4);                                                         /* W4 jumper */
+cable([[330,846,-292],[330,876,-292],[312,876,-450],[312,876,-560],[290,910,-610],[0,910,-610],[-120,910,-610],[-120,1000,-606],[-120,1105,-604]],0x2FA35A,2.6); /* W5 */
+cable([[420,790,-85],[370,800,-90],[362,815,-380],[349,870,-380],[318,880,-400],[318,880,-560],[288,916,-610],[-110,916,-610],[-110,1105,-604]],0xE3B23C,2.8);   /* W6 oil */
+cable([[0,375,-585],[25,400,-590],[200,415,-598],[300,430,-604],[300,850,-604],[302,870,-600],[300,890,-606],[285,922,-612],[200,1000,-606],[150,1105,-604]],0x8E5CC2,3); /* W7 servo */
+cable([[-53,399,-570],[-20,402,-584],[0,392,-586]],0x8E5CC2,2); cable([[53,399,-570],[20,402,-584],[5,392,-586]],0x8E5CC2,2);
+cable([[-150,1300,-602],[-150,1324,-575],[-20,1332,-592],[-14,1345,-592],[-14,CY+30,-592],[-14,CY+31,-300],[-8,CY+20,-262]],0x2F7FCC,3);        /* W8 camera */
+cable([[108,1118,-603],[108,1140,-548],[108,1316,-548],[18,1332,-592],[14,1345,-592],[14,CY+30,-592],[14,CY+31,-300],[45,CY+10,-250]],0xE06AA8,2.4); /* W9 LED */
+cable([[380,1000,-130],[362,960,-160],[352,885,-300],[352,870,-382],[320,884,-402],[320,884,-560],[292,919,-613],[-104,919,-613],[-104,1105,-604]],0x2BB3B3,2.6);  /* W10 console -> J2 (now GX16-10) -> logic drawer, alongside W6 */
+cable([[130,30,150],[220,18,60],[330,14,12],[352,40,-48],[352,420,-52],[352,880,-60],[365,960,-90]],0x2BB3B3,2.2);                          /* W13 foot pedal -> J5 at the tower's front-left foot -> up the front post to the console */
+const PE=0x9BC53D;                                                                                                                       /* W12 protective earth */
+cable([[-228,885,-616],[-200,876,-612],[-150,880,-610]],PE,2.4);                       /* IEC earth -> head star point */
+cable([[300,850,-610],[312,868,-612],[300,895,-612]],PE,2.4);                           /* base <-> head */
+cable([[338,872,-370],[348,858,-372],[360,848,-370]],PE,2.4);                           /* head <-> oil tower */
+cable([[20,1326,-602],[24,1345,-604],[12,1362,-600]],PE,2.4);                           /* head <-> mast */
+cable([[-150,868,-550],[-162,846,-565],[-172,872,-600],[-172,892,-606]],PE,3.2);        /* braided strap across the weighed gap, slack */
+
+/* ================= clash check (weighed vs fixed, in the head) ================= */
+const tag=(arr,v)=>arr.forEach(o=>o.traverse(c=>{if(c.isMesh)c.userData.weighed=v}));
+tag(subframe,true); tag([flapL,flapR],true); tag([...deckParts,...lipParts,...linerL,...linerR,...wallParts,...consoleParts],false);
+/* v15: oriented-box check (separating-axis test). World-aligned boxes over-report anything that rotates
+   (open flaps, the round tubes, the sloped deflectors); round parts along the hinge axis use their true outline. */
+const _v=()=>new THREE.Vector3();
+function obbOf(o,grow){
+  const m=o.matrixWorld, g=o.geometry; if(!g.boundingBox)g.computeBoundingBox();
+  const bb=g.boundingBox, cL=bb.getCenter(_v()), h=bb.getSize(_v()).multiplyScalar(.5);
+  const ax=[0,1,2].map(i=>_v().setFromMatrixColumn(m,i)), sc=ax.map(a=>a.length()); ax.forEach(a=>a.normalize());
+  const c=cL.clone().applyMatrix4(m);
+  if(o.userData.roundZ){const r=g.parameters.radiusTop*sc[0];
+    return {c,u:[_v().set(1,0,0),_v().set(0,1,0),_v().set(0,0,1)],e:[r+grow,r+grow,g.parameters.height/2*sc[1]+grow]}}
+  return {c,u:ax,e:[h.x*sc[0]+grow,h.y*sc[1]+grow,h.z*sc[2]+grow]};
+}
+function obbHit(A,B){
+  const R=[[0,0,0],[0,0,0],[0,0,0]],AR=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){R[i][j]=A.u[i].dot(B.u[j]);AR[i][j]=Math.abs(R[i][j])+1e-6}
+  const d=B.c.clone().sub(A.c), t=[d.dot(A.u[0]),d.dot(A.u[1]),d.dot(A.u[2])]; let ra,rb;
+  for(let i=0;i<3;i++){ra=A.e[i];rb=B.e[0]*AR[i][0]+B.e[1]*AR[i][1]+B.e[2]*AR[i][2];if(Math.abs(t[i])>ra+rb)return false}
+  for(let j=0;j<3;j++){ra=A.e[0]*AR[0][j]+A.e[1]*AR[1][j]+A.e[2]*AR[2][j];rb=B.e[j];if(Math.abs(t[0]*R[0][j]+t[1]*R[1][j]+t[2]*R[2][j])>ra+rb)return false}
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){const i1=(i+1)%3,i2=(i+2)%3,j1=(j+1)%3,j2=(j+2)%3;
+    ra=A.e[i1]*AR[i2][j]+A.e[i2]*AR[i1][j];rb=B.e[j1]*AR[i][j2]+B.e[j2]*AR[i][j1];
+    if(Math.abs(t[i2]*R[i1][j]-t[i1]*R[i2][j])>ra+rb)return false}
+  return true;
+}
+window.__bioClash=(clear=3)=>{
+  scene.updateMatrixWorld(true);   /* v15 fix: use the current pose, not the last rendered frame */
+  const W=[],F=[]; scene.traverse(o=>{if(!o.isMesh)return; if(o.userData.weighed===true)W.push(o); else if(o.userData.weighed===false)F.push(o)});
+  const ow=W.map(o=>obbOf(o,0)), of=F.map(o=>obbOf(o,clear));
+  const hits=[]; ow.forEach((a,i)=>of.forEach((b,j)=>{if(obbHit(a,b)){const wa=new THREE.Box3().setFromObject(W[i]),fb=new THREE.Box3().setFromObject(F[j]);
+    hits.push({weighed:i,fixed:j,w:[wa.min.toArray().map(Math.round),wa.max.toArray().map(Math.round)],f:[fb.min.toArray().map(Math.round),fb.max.toArray().map(Math.round)]})}}));
+  return {weighed:W.length,fixed:F.length,clashes:hits.length,hits:hits.slice(0,12)};
+};
+
+/* ================= modules ================= */
+const MOD={base:new THREE.Group(),head:new THREE.Group(),mast:new THREE.Group(),oil:new THREE.Group()};
+{const bb=new THREE.Box3(), cv=new THREE.Vector3();
+ [...scene.children].forEach(o=>{
+   if(o.isLight||o===floor||o===fovG||o===dripG||o===wiringG)return;
+   bb.setFromObject(o); bb.getCenter(cv);
+   let m='base';
+   if(o.userData.mod)m=o.userData.mod; else if(cv.x>345)m='oil'; else if(cv.y>1335)m='mast'; else if(cv.y>620&&cv.z<0)m='head';
+   MOD[m].add(o);
+ });}
+[crankL,crankR,linkL,linkR,yoke,rod].forEach(o=>MOD.head.add(o));
+Object.values(MOD).forEach(g=>scene.add(g));
+
+/* ---------- linkage kinematics ---------- */
+function pin(t){const g=(AL-t)*D2R;return[-A+R*Math.cos(g),R*Math.sin(g)]}
+function yokeAt(t,upper){const[p,q]=pin(t);const r=Math.sqrt(Math.max(0,LL*LL-p*p));return upper?q+r:q-r}
+/* path by yoke height: closed level on the YOKE STOP (lower branch) -> over the toggle (flaps 0.5 deg above level) -> open (upper branch) */
+const table=[];for(let t=0;t>-OC;t-=0.05)table.push([t,yokeAt(t,false)]);for(let t=-OC;t<=OPEN+1e-9;t+=0.25)table.push([t,yokeAt(t,true)]);
+const yClosed=table[0][1], MAXS=table[table.length-1][1]-yClosed;
+function thetaFor(d){const target=yClosed+d;for(let i=1;i<table.length;i++){if(table[i][1]>=target){const[t0,a0]=table[i-1],[t1,a1]=table[i];return t0+(t1-t0)*(target-a0)/((a1-a0)||1)}}return OPEN}
+/* yoke guide (slotted plate between the bracket's uprights, weighed) and the adjustable yoke stop at its bottom */
+Z('low',box(-50,50,885,1075,-598,-594,M.paint),box(-50,50,885,1075,-556,-552,M.paint),   /* yoke guided on both sides (decision 31) */
+  box(-10,10,Y0+yClosed-6-10,Y0+yClosed-6,-594,-556,M.steel),                               /* bottom stop + rubber pad: the lock */
+  box(-10,10,Y0+yClosed+MAXS+6,Y0+yClosed+MAXS+16,-594,-556,M.steel)).forEach(o=>MOD.head.add(o));   /* top stop: end of travel (decision 32) */
+function placeLink(m,x1,y1,x2,y2,z){m.position.set((x1+x2)/2,(y1+y2)/2,z);m.rotation.z=Math.atan2(y2-y1,x2-x1)}
+let stroke=0, theta=0;
+function setStroke(d){
+  stroke=Math.max(0,Math.min(MAXS,d)); theta=thetaFor(stroke);
+  flapL.rotation.z=-theta*D2R; flapR.rotation.z=theta*D2R;
+  const[px,py]=pin(theta), yy=yClosed+stroke;
+  crankL.position.set(-A,Y0,ZL); crankL.rotation.z=(AL-theta)*D2R;
+  crankR.position.set(A,Y0,ZL);  crankR.rotation.z=Math.PI-(AL-theta)*D2R;
+  placeLink(linkL,px,Y0+py,0,Y0+yy,ZL+9); placeLink(linkR,-px,Y0+py,0,Y0+yy,ZL+9);
+  yoke.position.set(0,Y0+yy,ZL+5);
+  const len=ACT_BOTTOM-(Y0+yy); rod.scale.y=Math.max(1,len); rod.position.set(0,Y0+yy+len/2,ZL);
+  document.getElementById('roStroke').textContent=Math.round(stroke)+' mm';
+  document.getElementById('roAngle').textContent=Math.round(theta)+'°';
+  const s=document.getElementById('stroke'); if(+s.value!==Math.round(stroke)) s.value=Math.round(stroke);
+}
+function setDiverter(a){divAngle=a;divG.rotation.z=a*D2R;document.getElementById('roDiv').textContent=a>95?'valid':a<85?'invalid':'upright'}
+setStroke(0);
+
+/* ---------- theme + dirt map ---------- */
+let dirtOn=false;
+function zoneMats(){
+  const mk=(c,tr,op)=>std({color:new THREE.Color(c),roughness:.8,transparent:tr,opacity:tr?op:1,depthWrite:!tr,side:THREE.DoubleSide});
+  const h=css('--high')||'#C2412D', m=css('--med')||'#C98A12', l=css('--low')||'#6E8F7E';
+  return {high:[mk(h,false),mk(h,true,.55)],med:[mk(m,false),mk(m,true,.45)],low:[mk(l,false),mk(l,true,.08)]};
+}
+function setDirt(on){
+  dirtOn=on; const ZM=on?zoneMats():null;
+  scene.traverse(o=>{
+    if(!o.isMesh||o.userData.noZone||dripG.children.includes(o))return;
+    if(on){o.userData.orig=o.userData.orig||o.material;const tr=o.userData.orig.transparent;o.material=ZM[o.userData.zone||'low'][tr?1:0]}
+    else if(o.userData.orig){o.material=o.userData.orig;delete o.userData.orig}
+  });
+}
+function applyTheme(){
+  scene.background=new THREE.Color(css('--viewport')||'#E2E8E4');
+  M.edge.color.set(css('--muted')||'#56655D');
+  const dc=new THREE.Color(css('--drip')||'#2F7FCC'); dripMat.color.copy(dc); coneMat.color.copy(dc);
+  if(grid){scene.remove(grid);grid.geometry.dispose()}
+  const dark=new THREE.Color(css('--viewport')||'#E2E8E4').getHSL({}).l<0.3;
+  grid=new THREE.GridHelper(3000,30,dark?0x3a4641:0xb9c4be,dark?0x2a3430:0xcbd4cf); grid.position.y=0.5; scene.add(grid);
+  if(dirtOn){setDirt(false);setDirt(true)}
+}
+applyTheme();
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- sizing + loop ---------- */
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(view); resize();
+const anims=new Set();
+function frame(now){anims.forEach(f=>f(now));controls.update();renderer.render(scene,camera);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+function tween(ms,fn){return new Promise(res=>{const t0=performance.now();const f=now=>{const u=Math.min(1,(now-t0)/ms);fn(u);if(u>=1){anims.delete(f);res()}};anims.add(f)})}
+const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+const wait=ms=>tween(ms,()=>{});
+function say(tag,text){document.getElementById('stepTag').textContent=tag;document.getElementById('stepText').textContent=text}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- camera presets ---------- */
+const VIEWS={
+  iso:{p:[2100,2300,2050],t:[100,1050,-300]},
+  front:{p:[100,1600,3400],t:[100,1050,-300]},
+  side:{p:[2900,1150,-300],t:[100,800,-300]},
+  back:{p:[850,1550,-2300],t:[0,1050,-580]},
+  oil:{p:[1500,1600,950],t:[430,780,-220]},
+  top:{p:[0,2900,ZC+1],t:[0,SURF,ZC]},
+  apart:{p:[2700,2900,2900],t:[150,1050,-100]},
+  wires:{p:[1500,1900,-2050],t:[100,950,-420]},
+  elec:{p:[650,1650,250],t:[0,1170,-590]},
+};
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function goView(name){const v=VIEWS[name], p0=camera.position.clone(), t0=controls.target.clone();
+  const p1=new THREE.Vector3(...v.p), t1=new THREE.Vector3(...v.t);
+  if(reduce){camera.position.copy(p1);controls.target.copy(t1);return Promise.resolve()}
+  return tween(650,u=>{const e=ease(u);camera.position.lerpVectors(p0,p1,e);controls.target.lerpVectors(t0,t1,e)})}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.view)));
+
+/* ---------- controls ---------- */
+let running=false, explodeV=0, zoomedOut=false;
+const fovBox=document.getElementById('fov'), dripBox=document.getElementById('drips'), wireBox=document.getElementById('wires');
+let ghostOn=false;
+function setGhost(on){
+  ghostOn=on;
+  scene.traverse(o=>{
+    if(!o.isMesh||o.userData.elec||o.userData.wire||o.userData.noZone)return;
+    if(on){o.userData.origG=o.material;o.material=M.ghost}
+    else if(o.userData.origG){o.material=o.userData.origG;delete o.userData.origG}
+  });
+}
+function overlays(){
+  fovG.visible=explodeV===0&&fovBox.checked&&!wireBox.checked; dripG.visible=explodeV===0&&dripBox.checked;
+  const w=explodeV===0&&wireBox.checked; wiringG.visible=w; if(w!==ghostOn)setGhost(w);
+}
+function setExplode(v){
+  explodeV=v; const e1=Math.min(1,v*2), e2=Math.max(0,v*2-1);
+  MOD.head.position.y=420*e1; MOD.mast.position.y=820*e1; MOD.oil.position.x=380*e1;
+  Object.values(CART).forEach(g=>g.position.copy(g.userData.dir).multiplyScalar(e2));
+  overlays();
+  const s=document.getElementById('explode'); if(+s.value!==Math.round(v*100))s.value=Math.round(v*100);
+  if(v>0&&!zoomedOut){zoomedOut=true;goView('apart')}
+  if(v===0)zoomedOut=false;
+  if(v>0&&e2===0)say('Modules','Base stays · head lifts off 4 alignment pins · mast unbolts from the column · oil tower unhooks');
+  else if(e2>0)say('Cartridges','Flaps lift out of open bearings · liner lifts out · actuator unpins · electronics drawer slides out · bins, tray, diverter, panels, crate and oil liner come out by hand');
+}
+document.getElementById('explode').addEventListener('input',e=>{if(!running)setExplode(+e.target.value/100)});
+document.getElementById('stroke').addEventListener('input',e=>{if(!running)setStroke(+e.target.value)});
+document.getElementById('xray').addEventListener('change',e=>{
+  const on=e.target.checked;
+  [[M.shell,.14],[M.panel,.22]].forEach(([m,op])=>{m.opacity=on?op:1;m.transparent=on;m.depthWrite=!on;m.needsUpdate=true});
+  shellParts.forEach(p=>{p.castShadow=!on;p.children.forEach(c=>c.visible=on)});
+});
+fovBox.addEventListener('change',overlays);
+dripBox.addEventListener('change',()=>{overlays();if(dripBox.checked){setExplode(0);say('Liquids','Blue: seam seepage and flap drips → diverter (rests on invalid) → invalid bin · deck spills → drip lip → flaps · tube → drip collar → shaft · flap tips → curved deflector → diverter · bin leaks → drip tray')}});
+const dirtBox=document.getElementById('dirtmap');
+dirtBox.addEventListener('change',e=>{if(e.target.checked&&wireBox.checked){wireBox.checked=false;overlays()}setDirt(e.target.checked)});
+wireBox.addEventListener('change',()=>{
+  if(wireBox.checked){if(dirtBox.checked){dirtBox.checked=false;setDirt(false)}setExplode(0);goView('wires');
+    say('Wiring','Everything else is see-through. Power drawer right, logic drawer left; orange slack loop is the only link to the weighed part; signals share the duct on the back wall; plugs J1–J4 at the module joints')}
+  overlays();
+});
+
+/* ---------- cleaning mode ---------- */
+let cleaning=false;
+document.getElementById('cleanBtn').addEventListener('click',async()=>{
+  const b=document.getElementById('cleanBtn');
+  if(running&&!cleaning)return;
+  if(!cleaning){
+    cleaning=true;running=true;setExplode(0);b.textContent='Finish cleaning';
+    say('Clean','Cleaning mode: flaps held open, actuator unpowered, diverter upright. Wipe both faces, brush the seam, lift out the liners.');
+    const a0=divAngle; await tween(1600,u=>{setStroke(MAXS*ease(u));setDiverter(a0+(90-a0)*ease(u))});
+  }else{
+    say('Clean','Cleaning done: flaps close, diverter back to rest, empty weight re-measured');
+    const a0=divAngle; await tween(1600,u=>{setStroke(MAXS*(1-ease(u)));setDiverter(a0+(DIV.invalid-a0)*ease(u))});
+    cleaning=false;running=false;b.textContent='Cleaning mode';
+  }
+});
+
+/* ---------- organics cycle ---------- */
+const wasteG=new THREE.Group(); scene.add(wasteG);
+const wasteCols=[0x6B4A2B,0x8A5A2B,0x5E6B2E,0x9C7B3C,0x4F3A24,0x7A6A35];
+function makeWaste(withPlastic){
+  wasteG.clear(); const items=[];
+  for(let i=0;i<14;i++){const r=rnd(12,24);
+    const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),std({color:wasteCols[i%wasteCols.length],roughness:.9}));
+    m.scale.y=.7; m.position.set(rnd(-225,225)||5,SURF+r*.7,rnd(ZB+35,ZF-35)); m.castShadow=true; m.userData.noZone=true; wasteG.add(m); items.push({m,r})}
+  if(withPlastic){const m=new THREE.Mesh(new THREE.BoxGeometry(80,3,50),std({color:0x3B8FD6,roughness:.3}));
+    m.position.set(rnd(-150,150),SURF+2,rnd(ZB+80,ZF-80)); m.rotation.y=rnd(0,3); m.castShadow=true; m.userData.noZone=true; wasteG.add(m); items.push({m,r:4})}
+  return items;
+}
+document.getElementById('run').addEventListener('click',async()=>{
+  if(running)return; running=true;
+  const btnRun=document.getElementById('run'); btnRun.textContent='Running…';
+  const valid=document.getElementById('vClean').checked, side=valid?1:-1;
+  const kg=0.6+Math.random()*0.3, resid=0.02+Math.random()*0.02;
+  if(explodeV>0){setExplode(0);goView('iso')}
+  try{
+    setStroke(0); setDiverter(DIV.invalid); wasteG.clear();
+    say('1/8','Household shows the QR on its container to the camera');
+    await tween(700,u=>{M.led.emissiveIntensity=.35+.6*Math.sin(u*Math.PI)});
+    say('2/8','Waste spread on the 500 × 500 surface');
+    const items=makeWaste(!valid); await wait(600);
+    say('3/8','"Listo" pressed · camera checks the surface is clear of hands');
+    await tween(800,u=>{M.button.emissiveIntensity=.15+.8*Math.sin(u*Math.PI)});
+    say('4/8',`Stable weight P1 = ${(kg+resid).toFixed(2)} kg · photo taken`);
+    await tween(700,u=>{M.led.emissiveIntensity=.35+1.2*Math.sin(u*Math.PI);fbLed.material.emissiveIntensity=.2+.6*Math.sin(u*Math.PI)});
+    say('5/8',valid?'AI: clean → diverter to the valid bin':'AI: plastic found → diverter stays on invalid');
+    const a0=divAngle,a1=valid?DIV.valid:DIV.invalid;
+    await tween(valid?700:300,u=>setDiverter(a0+(a1-a0)*ease(u)));
+    say('6/8','Actuator extends · trapdoor opens · edge pieces hit the curved deflectors · everything slides to one bin');
+    const fall=items.map((it,i)=>({it,start:null,delay:i*55,p0:it.m.position.clone(),
+      tx:side*rnd(60,270), ty:BIN.y0+it.r*.7+6+Math.floor(i/5)*18, tz:rnd(BIN.z0+40,BIN.z1-40)}));
+    const t0=performance.now(), land=side*-70;
+    const dropper=now=>{fall.forEach(f=>{
+      if(f.start===null){if(theta>22&&now-t0>f.delay)f.start=now;else return}
+      const u=Math.min(1,(now-f.start)/950), p=f.it.m.position;
+      if(u<.45){const v=u/.45;p.set(f.p0.x*(1-.6*v),f.p0.y-(f.p0.y-640)*v*v,f.p0.z)}
+      else if(u<.7){const v=(u-.45)/.25;p.set(f.p0.x*.4+(land-f.p0.x*.4)*v,640-170*v,f.p0.z)}
+      else{const v=(u-.7)/.3;p.set(land+(f.tx-land)*v,470-(470-f.ty)*v,f.p0.z+(f.tz-f.p0.z)*v)}
+    })};
+    anims.add(dropper);
+    await tween(2200,u=>setStroke(MAXS*ease(u)));
+    await wait(1000); anims.delete(dropper);
+    fall.forEach(f=>f.it.m.position.set(f.tx,f.ty,f.tz));
+    say('7/8','Trapdoor closes · "closed" limit switch confirms');
+    await tween(2200,u=>setStroke(MAXS*(1-ease(u))));
+    say('8/8',`P2 = ${resid.toFixed(2)} kg · delivery = ${kg.toFixed(2)} kg logged ${valid?'(points)':'(Pending review)'} · diverter back to rest on invalid, so later drips go there`);
+    const b0=divAngle; await tween(500,u=>setDiverter(b0+(DIV.invalid-b0)*ease(u)));
+  }finally{running=false;btnRun.textContent='Run another organics delivery'}
+});
+
+/* ---------- oil cycle ---------- */
+function qrTexture(){
+  const n=21,s=6,cv=document.createElement('canvas'); cv.width=cv.height=(n+2)*s; const g=cv.getContext('2d');
+  g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height); g.fillStyle='#111';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const f=(a,b)=>x>=a&&x<a+7&&y>=b&&y<b+7, finder=f(0,0)||f(n-7,0)||f(0,n-7);
+    let on;
+    if(finder){const fx=x<7?x:x-(n-7), fy=y<7?y:y-(n-7), d=Math.max(Math.abs(fx-3),Math.abs(fy-3));on=d!==2}
+    else on=((x*7+y*13+x*y)%5)<2;
+    if(on)g.fillRect((x+1)*s,(y+1)*s,s,s)}
+  const tx=new THREE.CanvasTexture(cv); tx.magFilter=THREE.NearestFilter; return tx;
+}
+const QR=qrTexture();
+function makeBottle(fillMl,water){
+  const g=new THREE.Group(); g.userData.noZone=true;
+  const pet=std({color:0xDDE8E8,roughness:.15,transparent:true,opacity:.32,depthWrite:false});
+  const add=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.position.y=y;m.castShadow=!mat.transparent;m.userData.noZone=true;g.add(m);return m};
+  add(new THREE.CylinderGeometry(40,40,190,32),pet,95);
+  add(new THREE.CylinderGeometry(14,40,35,32),pet,207.5);
+  add(new THREE.CylinderGeometry(14,14,20,24),pet,235);
+  add(new THREE.CylinderGeometry(16,16,16,24),std({color:0x1E7652,roughness:.5}),253);
+  const h=fillMl/1000*190, wh=water?14:0;
+  if(wh)add(new THREE.CylinderGeometry(37,37,wh,32),std({color:0x4A90D9,roughness:.2,transparent:true,opacity:.85}),wh/2+2);
+  add(new THREE.CylinderGeometry(37,37,h-wh,32),std({color:0xC9921E,roughness:.2,transparent:true,opacity:.85}),wh+(h-wh)/2+2);
+  add(new THREE.CylinderGeometry(40.6,40.6,60,32,1,true),std({color:0xF7F7F2,roughness:.7,side:THREE.DoubleSide}),130);
+  const q=add(new THREE.PlaneGeometry(44,44),new THREE.MeshBasicMaterial({map:QR}),130); q.position.z=41.2;
+  return g;
+}
+const crateBottles=[];
+document.getElementById('runOil').addEventListener('click',async()=>{
+  if(running)return; running=true;
+  const btn=document.getElementById('runOil'); btn.textContent='Running…';
+  const water=document.getElementById('oWater').checked;
+  const ml=Math.round(rnd(300,700)/10)*10, tare=0.040, kg=ml/1000*0.92, gross=kg+tare;
+  setExplode(0);
+  try{
+    if(crateBottles.length>=6){crateBottles.forEach(b=>b.removeFromParent());crateBottles.length=0}
+    await goView('oil');
+    const b=makeBottle(ml,water); scene.add(b);
+    say('1/6','Household holds the bottle label up to the camera: QR = household + standard bottle');
+    b.position.set(0,1250,ZC); b.rotation.set(-Math.PI/2,0,0);
+    await tween(900,u=>{M.led.emissiveIntensity=.35+.8*Math.sin(u*Math.PI)});
+    say('2/6','Bottle placed upright in the cradle');
+    const p0=b.position.clone(), p1=new THREE.Vector3(OIL.x,OIL.cupBot+3,OIL.cz);
+    await tween(1400,u=>{const e=ease(u);b.position.set(p0.x+(p1.x-p0.x)*e,p0.y+(p1.y-p0.y)*e+Math.sin(e*Math.PI)*80,p0.z+(p1.z-p0.z)*e);b.rotation.x=-Math.PI/2*(1-e)});
+    say('3/6',`Stable weight ${gross.toFixed(3)} kg − bottle tare ${tare.toFixed(3)} kg = ${kg.toFixed(3)} kg oil (≈ ${ml} mL)`);
+    await wait(1100);
+    say('4/6',water?'FDC2214: high capacitance at the base → water layer found':'FDC2214: low capacitance at the base → oil only');
+    await tween(900,u=>{M.copper.emissive=new THREE.Color(water?0x4A90D9:0xC77B3A);M.copper.emissiveIntensity=.8*Math.sin(u*Math.PI)});
+    M.copper.emissiveIntensity=0;
+    say('5/6','Neighbor drops the bottle through the slot into the crate');
+    const q0=b.position.clone(), q1=new THREE.Vector3(OIL.x,SURF+30,OIL.sz);
+    await tween(1000,u=>{const e=ease(u);b.position.set(q0.x,q0.y+(q1.y-q0.y)*e+Math.sin(e*Math.PI)*120,q0.z+(q1.z-q0.z)*e)});
+    const n=crateBottles.length, fx=OIL.x+(n%2?40:-40), fz=-300+Math.floor(n/2)*80;
+    await tween(700,u=>{lidG.rotation.x=1.3*Math.min(1,u*2);const e=u*u;b.position.set(OIL.x+(fx-OIL.x)*e,SURF+30-(SURF+30-(OIL.crate.y0+5))*e,OIL.sz+(fz-OIL.sz)*e)});
+    await tween(400,u=>{lidG.rotation.x=1.3*(1-u)});
+    crateBottles.push(b); crateG.attach(b);
+    say('6/6',water?`Logged ${ml} mL · water found → Pending review (no points until checked)`:`Logged ${ml} mL oil → points`);
+  }finally{running=false;btn.textContent='Run another oil delivery'}
+});
+})();
+</script>

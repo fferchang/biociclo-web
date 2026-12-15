@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi hogar · BioCiclo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { padding-bottom: 88px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--s5); }
+  .topnav { display: none; }
+  .who { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); padding: var(--s4) 0 0; font-size: 17px; }
+  .who strong { font-size: 19px; }
+
+  /* The headline: the week's result as a sentence */
+  .lead { padding: var(--s5) 0 var(--s5); border-bottom: 2px solid var(--ink); }
+  .week { font-size: 17px; color: var(--ink-2); margin-bottom: var(--s3); }
+  .headline { font-size: 34px; line-height: 1.12; }
+  .lead.fase-b .headline { font-size: 30px; margin-bottom: var(--s4); }
+  .signs { display: grid; gap: var(--s3); }
+  .headline .num { font-size: 1.18em; white-space: nowrap; }
+  .praise { margin-top: var(--s4); font-size: 19px; display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s3) var(--s4); border: 2px solid var(--org); background: var(--org-wash); border-radius: var(--radius); }
+  .praise svg { width: 28px; height: 28px; color: var(--stamp); margin-top: 1px; }
+  .praise strong { color: var(--ink); }
+
+  .grid { display: grid; gap: var(--s7); padding: var(--s6) 0 var(--s7); }
+  section { display: grid; gap: var(--s4); align-content: start; }
+
+  .note { border: 2px solid var(--oil); border-radius: var(--radius); padding: var(--s4); display: grid; gap: var(--s2); background: var(--review); }
+  .note h3 { font-size: 19px; }
+
+  /* Points: plain table, not tiles */
+  .points { width: 100%; border-collapse: collapse; font-size: 18px; }
+  .points td { padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+  .points td:last-child { text-align: right; font-weight: 800; }
+  .points tr.total td { border-bottom: 0; border-top: 2px solid var(--ink); font-size: 22px; padding-top: var(--s3); }
+  .rule-note { font-size: 15px; color: var(--ink-2); }
+
+  /* Building goal: a measuring ruler, one tick per pilot week */
+  .goal-figure { font-size: 22px; }
+  .goal-figure .num { font-size: 30px; }
+  .ruler { position: relative; height: 56px; margin-top: var(--s2); }
+  .ruler .track { position: absolute; left: 0; right: 0; top: 0; height: 30px; background: #e4e4e4; }
+  .ruler .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--org); }
+  .ruler .mine { position: absolute; top: 0; bottom: 0; background: var(--ink); }
+  .ruler .ticks { position: absolute; left: 0; right: 0; top: 32px; height: 24px; display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); }
+  .ruler .ticks span { width: 0; display: flex; flex-direction: column; align-items: center; }
+  .ruler .ticks span::before { content: ""; width: 1.5px; height: 7px; background: var(--ink); margin-bottom: 1px; }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); font-size: 16px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px; border-radius: 2px; }
+
+  /* History: bars like the electricity bill's consumption history */
+  .bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s3); align-items: end; height: 170px; border-bottom: 2px solid var(--ink); padding-top: var(--s4); }
+  .bar { display: grid; justify-items: center; gap: 4px; align-self: end; }
+  .bar b { font-size: 16px; }
+  .bar i { display: block; width: 100%; max-width: 54px; background: #d6d6d6; border-radius: 3px 3px 0 0; }
+  .bar.b i { background: var(--org); }
+  .bar.now i { background: var(--ink); }
+  .bar-labels { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s3); font-size: 14px; color: var(--ink-2); text-align: center; margin-top: 6px; }
+  .phase-key { font-size: 15px; color: var(--ink-2); }
+
+  /* Bottom bar on phones */
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bg); border-top: 4px solid var(--ink); }
+  .tabbar a { min-height: 68px; display: grid; place-items: center; align-content: center; gap: 2px; text-decoration: none; font-weight: 700; font-size: 16px; }
+  .tabbar a[aria-current="page"] { background: var(--ink); color: #fff; }
+  .tabbar .ico { width: 24px; height: 24px; }
+
+  /* Phase handling */
+  body[data-fase="a"] .fase-b { display: none !important; }
+  body:not([data-fase="a"]) .fase-a { display: none !important; }
+
+  .demo-switch { font-size: 14px; color: var(--ink-2); padding: var(--s3) 0 var(--s5); display: flex; gap: var(--s4); flex-wrap: wrap; border-top: 1px solid var(--rule); }
+  .signoff { font-weight: 700; font-size: 20px; padding: var(--s2) 0 var(--s4); }
+  .masthead-meta .fase-a, .masthead-meta .fase-b { font-size: 15px; }
+
+  @media (min-width: 900px) {
+    body { padding-bottom: 0; }
+    .tabbar { display: none; }
+    .topnav { display: flex; gap: var(--s5); font-weight: 700; font-size: 18px; }
+    .topnav a { text-decoration: none; padding-bottom: 2px; }
+    .topnav a[aria-current="page"] { border-bottom: 3px solid var(--ink); }
+    .headline { font-size: 54px; max-width: 20ch; }
+    .lead.fase-b .headline { font-size: 44px; }
+    .signs { grid-template-columns: 1fr 1fr; max-width: 760px; }
+    .lead { padding: var(--s7) 0 var(--s6); }
+    .grid { grid-template-columns: 1.15fr 1fr; column-gap: var(--s8); }
+    .grid > .span { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <a class="wordmark" href="#">Bio<b>Ciclo</b></a>
+  <nav class="topnav" aria-label="Secciones">
+    <a href="#" aria-current="page">Inicio</a><a href="#entregas">Entregas</a><a href="#">Ayuda</a>
+  </nav>
+  <span class="masthead-meta"><strong>4° B</strong> · Los García<br><span class="fase-b">Semana 29/3 – 4/4</span><span class="fase-a">Semana 8 – 14/3</span></span>
+</header>
+
+<div class="wrap">
+  <!-- PHASE B: the week's result as a headline -->
+  <div class="lead fase-b">
+    <h1 class="headline">Esta semana trajeron</h1>
+    <div class="signs">
+      <div class="sign"><span class="pict"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38C10 20 22 10 40 10c0 18-10 30-28 28M10 38l14-14"/></svg></span><span class="txt"><small>Orgánicos</small><strong>2,8 kg</strong></span></div>
+      <div class="sign oil"><span class="pict"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c8 11 13 18 13 25a13 13 0 0 1-26 0c0-7 5-14 13-25z"/></svg></span><span class="txt"><small>Aceite usado · 1 botella</small><strong>0,3 L</strong></span></div>
+    </div>
+    <p class="praise">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+      <span>Es <strong>más que un hogar típico del edificio</strong>, que trajo 2,1 kg. ¡Gracias por sumar!</span>
+    </p>
+  </div>
+
+  <!-- PHASE A: no numbers reach the household -->
+  <div class="lead fase-a">
+    <h1 class="headline">Esta semana registramos 3 entregas de tu hogar.</h1>
+    <p class="praise"><span>Gracias por separar. Desde el <strong>22 de marzo</strong> vas a ver acá cuánto trajiste y cómo le va al edificio.</span></p>
+  </div>
+
+  <div class="grid">
+    <section id="entregas" aria-labelledby="t-entregas">
+      <div class="section-head"><h2 id="t-entregas">Entregas de la semana</h2><a href="#">Ver todas</a></div>
+
+      <ul class="ledger fase-b">
+        <li>
+          <span><span class="what">Orgánicos</span><br><span class="when">Lunes 29, 8:12</span></span>
+          <span class="amount">1,1 kg</span>
+          <span class="status"><span class="stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Registrada</span></span>
+        </li>
+        <li>
+          <span><span class="what">Aceite usado</span><br><span class="when">Martes 30, 19:40 · botella estándar</span></span>
+          <span class="amount">0,3 L</span>
+          <span class="status"><span class="stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Registrada</span></span>
+        </li>
+        <li>
+          <span><span class="what">Orgánicos</span><br><span class="when">Miércoles 31, 20:05</span></span>
+          <span class="amount">0,8 kg</span>
+          <span class="status"><span class="stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Registrada</span></span>
+        </li>
+        <li>
+          <span><span class="what">Orgánicos</span><br><span class="when">Jueves 1, 9:31</span></span>
+          <span class="amount">0,9 kg</span>
+          <span class="status"><span class="stamp pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>En revisión</span></span>
+        </li>
+      </ul>
+
+      <ul class="ledger fase-a">
+        <li><span><span class="what">Orgánicos</span><br><span class="when">Lunes 8, 8:05</span></span><span class="status"><span class="stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Registrada</span></span></li>
+        <li><span><span class="what">Aceite usado</span><br><span class="when">Miércoles 10, 19:22</span></span><span class="status"><span class="stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Registrada</span></span></li>
+        <li><span><span class="what">Orgánicos</span><br><span class="when">Viernes 12, 20:47</span></span><span class="status"><span class="stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Registrada</span></span></li>
+      </ul>
+
+      <div class="note fase-b">
+        <h3>¿Qué quiere decir «En revisión»?</h3>
+        <p>La cámara vio algo que parecía plástico en la entrega del jueves. Una persona del equipo mira la foto en uno o dos días. Si fue un error, los 0,9 kg se suman igual.</p>
+      </div>
+    </section>
+
+    <section class="fase-b" aria-labelledby="t-meta">
+      <div class="section-head"><h2 id="t-meta">La meta del edificio</h2></div>
+      <p class="goal-figure">Entre todos llevamos <span class="num">214</span> de <span class="num">360&nbsp;kg</span>.</p>
+      <div class="ruler" role="img" aria-label="214 de 360 kilos, de los cuales 9,3 los trajo tu hogar">
+        <div class="track"><div class="fill" style="width:59.4%"></div><div class="mine" style="left:56.8%; width:2.6%"></div></div>
+        <div class="ticks"><span>0</span><span>60</span><span>120</span><span>180</span><span>240</span><span>300</span><span>360</span></div>
+      </div>
+      <p class="legend"><span><i style="background:var(--org)"></i>Todo el edificio</span><span><i style="background:var(--ink)"></i>Tu hogar: 9,3 kg</span></p>
+      <p class="muted">Faltan 146 kg y quedan 8 días. A este ritmo, llegamos.</p>
+    </section>
+
+    <section class="fase-b" aria-labelledby="t-puntos">
+      <div class="section-head"><h2 id="t-puntos">Tus puntos</h2></div>
+      <table class="points">
+        <tr><td>Orgánicos registrados (1,9 kg)</td><td>19</td></tr>
+        <tr><td>Botella de aceite</td><td>10</td></tr>
+        <tr><td>En revisión (0,9 kg)</td><td class="muted">+9 si se confirma</td></tr>
+        <tr class="total"><td>Esta semana</td><td>29</td></tr>
+        <tr><td>Desde que empezó el piloto</td><td>164</td></tr>
+      </table>
+      <p class="rule-note">1 punto cada 100 g de orgánicos y 10 por botella de aceite (regla de ejemplo). Los puntos no se canjean: muestran cuánto aportás.</p>
+    </section>
+
+    <section class="fase-b" aria-labelledby="t-hist">
+      <div class="section-head"><h2 id="t-hist">Tus últimas semanas</h2><span class="phase-key">kg de orgánicos</span></div>
+      <div>
+        <div class="bars" role="img" aria-label="Kilos por semana: 1,4; 1,2; 1,6; 2,3; y 2,8 esta semana">
+          <div class="bar"><b>1,4</b><i style="height:62px"></i></div>
+          <div class="bar"><b>1,2</b><i style="height:53px"></i></div>
+          <div class="bar"><b>1,6</b><i style="height:71px"></i></div>
+          <div class="bar b"><b>2,3</b><i style="height:102px"></i></div>
+          <div class="bar now"><b>2,8</b><i style="height:124px"></i></div>
+        </div>
+        <div class="bar-labels"><span>1 mar</span><span>8 mar</span><span>15 mar</span><span>22 mar</span><span>Esta</span></div>
+      </div>
+      <p class="phase-key">Vacías: semanas antes de ver los puntos. Llenas: desde el 22 de marzo.</p>
+    </section>
+  </div>
+</div>
+
+<div class="wrap">
+  <p class="signoff">— El equipo BioCiclo</p>
+  <p class="demo-switch">Maqueta, datos inventados. <a href="?fase=b">Ver fase B (con puntos)</a> <a href="?fase=a">Ver fase A (sin números)</a></p>
+</div>
+
+<nav class="tabbar" aria-label="Secciones">
+  <a href="#" aria-current="page"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8.5H4z"/><path d="M10 19.5v-5h4v5"/></svg>Inicio</a>
+  <a href="#entregas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.5h11M8 12h11M8 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></svg>Entregas</a>
+  <a href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 16.8v.01"/></svg>Ayuda</a>
+</nav>
+<script>
+  const f = new URLSearchParams(location.search).get('fase');
+  if (f === 'a') document.body.dataset.fase = 'a';
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión · Consola BioCiclo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --paper: var(--celeste); }
+  body { font-size: 16px; }
+  .shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+
+  .rail { background: var(--ink); color: #fff; border-right: 0; display: flex; flex-direction: column; }
+  .rail .wordmark { display: flex; flex-wrap: wrap; padding: var(--s4) var(--s5); border-bottom: 1px solid #3a3a3a; color: #fff; }
+  .rail .wordmark b { color: #fff; }
+  .rail .wordmark small { display: block; width: 100%; font: 700 13px var(--sans); color: #bdbdbd; letter-spacing: 0.04em; text-transform: uppercase; margin-top: 2px; }
+  .rail nav { display: grid; padding: var(--s3) 0; }
+  .rail nav a { display: flex; align-items: center; gap: var(--s3); min-height: 48px; padding: 0 var(--s5); text-decoration: none; font-weight: 700; font-size: 17px; color: #fff; }
+  .rail nav a:hover { background: #2a2a2a; color: #fff; }
+  .rail nav a[aria-current="page"] { background: var(--org); color: #fff; }
+  .rail nav .count { margin-left: auto; font-weight: 800; font-size: 14px; border: 1.5px solid currentColor; padding: 0 7px; min-width: 26px; text-align: center; }
+  .rail .phase { margin-top: auto; padding: var(--s4) var(--s5); border-top: 1px solid #3a3a3a; color: #d6d6d6; font-size: 15px; display: grid; gap: 4px; }
+  .rail .phase strong { font-size: 17px; color: #fff; }
+  .rail .phase .muted { color: #bdbdbd; }
+
+  .main { display: grid; grid-template-rows: auto auto 1fr; min-width: 0; }
+
+  /* Device strip: the building's machine, always visible */
+  .device { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s6); padding: var(--s3) var(--s6); border-bottom: 1px solid var(--rule); font-size: 15px; }
+  .device .dot { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+  .device .dot::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--org); }
+  .device .warn { color: var(--alert); font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
+  .device .warn .ico { width: 18px; height: 18px; }
+  .device .meter { display: inline-flex; align-items: center; gap: var(--s2); }
+  .device .meter i { display: inline-block; width: 64px; height: 12px; background: #d6d6d6; position: relative; }
+  .device .meter i b { position: absolute; inset: 0 auto 0 0; background: var(--org); }
+  .device .meter.high i b { background: var(--alert); }
+
+  .pagehead { display: flex; align-items: end; justify-content: space-between; gap: var(--s5); padding: var(--s5) var(--s6) var(--s4); border-bottom: 2px solid var(--ink); }
+  .pagehead h1 { font-size: 34px; }
+  .pagehead p { color: var(--ink-2); margin-top: 4px; }
+  .filters { display: flex; gap: var(--s2); }
+  .filters button { min-height: 40px; padding: 0 var(--s4); font: 700 15px var(--sans); background: var(--bg); border: 2px solid var(--ink); border-radius: 4px; cursor: pointer; color: var(--ink); }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  .work { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; min-height: 0; }
+
+  /* Queue */
+  .queue { border-right: 1px solid var(--rule); overflow: auto; }
+  .queue ol { list-style: none; margin: 0; padding: 0; }
+  .queue li a { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s3); padding: var(--s3) var(--s5); border-bottom: 1px solid var(--rule); text-decoration: none; }
+  .queue li a:hover { background: var(--bg); color: var(--ink); }
+  .queue li a[aria-current="true"] { background: var(--bg); box-shadow: inset 6px 0 0 var(--org); }
+  .queue .hh { font-weight: 700; font-size: 18px; }
+  .queue .kg { font-weight: 700; font-size: 18px; text-align: right; }
+  .queue .meta { font-size: 14px; color: var(--ink-2); }
+  .queue .why { font-size: 14px; text-align: right; }
+  .queue .age-old { font-weight: 700; background: var(--review); padding: 0 4px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .queue .done { padding: var(--s4) var(--s5); font-size: 14px; color: var(--ink-2); }
+
+  /* Detail */
+  .detail { padding: var(--s5) var(--s6) var(--s6); display: grid; grid-template-columns: 1fr 300px; gap: var(--s6); align-content: start; }
+  .photo { position: relative; aspect-ratio: 4 / 3; background: #3b3f3d; border-radius: var(--radius); overflow: hidden; }
+  .photo .slot { position: absolute; left: 0; top: 0; display: grid; gap: 4px; color: #e8eef0; padding: var(--s4) var(--s5); max-width: 62%; }
+  .photo .slot span { font: 700 17px var(--sans); }
+  .photo .slot small { font-size: 14px; max-width: 34ch; color: #e3e9eb; }
+  .photo .box { position: absolute; left: 60%; top: 42%; width: 22%; height: 26%; border: 4px solid var(--oil); }
+  .photo .box span { position: absolute; left: -4px; bottom: 100%; background: var(--oil); color: var(--ink); font: 700 13px/1 var(--sans); padding: 4px 6px; white-space: nowrap; }
+  .photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; background: rgb(0 0 0 / 0.72); color: #fff; font-size: 13px; display: flex; justify-content: space-between; }
+  .photo-tools { display: flex; gap: var(--s4); margin-top: var(--s2); font-size: 14px; }
+
+  .facts { display: grid; gap: var(--s4); align-content: start; }
+  .facts h2 { font-size: 28px; }
+  .facts dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s4); font-size: 16px; }
+  .facts dt { color: var(--ink-2); }
+  .facts dd { margin: 0; font-weight: 700; text-align: right; }
+  .verdict { border: 2px solid var(--oil); border-radius: var(--radius); background: var(--review); padding: var(--s3) var(--s4); display: grid; gap: 4px; }
+  .verdict strong { color: var(--ink); font-size: 18px; }
+  .verdict .conf { display: flex; align-items: center; gap: var(--s2); font-size: 14px; }
+  .verdict .conf i { flex: 1; height: 10px; background: #fff; position: relative; }
+  .verdict .conf i b { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+
+  .decide { display: grid; gap: var(--s3); }
+  .decide .btn { justify-content: space-between; font-size: 17px; min-height: 52px; }
+  .decide .btn.restore { color: #fff; }
+  .decide .why-note { font-size: 14px; color: var(--ink-2); }
+  .decide textarea { width: 100%; min-height: 64px; font: 16px var(--sans); padding: var(--s2) var(--s3); border: 2px solid var(--ink); border-radius: 4px; background: #fff; resize: vertical; }
+
+  .history { grid-column: 1 / -1; }
+  .history table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .history th { text-align: left; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); border-bottom: 2px solid var(--ink); padding: 6px 8px 6px 0; }
+  .history td { border-bottom: 1px solid var(--rule); padding: 8px 8px 8px 0; }
+  .history td.r, .history th.r { text-align: right; }
+  .history h3 { font-size: 17px; font-weight: 700; margin-bottom: var(--s2); }
+  .synthetic { padding: var(--s2) var(--s6); }
+  .narrow-note { display: none; }
+  @media (max-width: 960px) {
+    .shell { grid-template-columns: 1fr; }
+    .rail { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .rail .wordmark { border-bottom: 0; }
+    .rail nav { display: flex; flex-wrap: wrap; padding: 0; }
+    .rail nav a { padding: 0 var(--s4); }
+    .rail .phase { display: none; }
+    .narrow-note { display: block; padding: var(--s3) var(--s5); background: var(--review); border-bottom: 1px solid var(--rule); font-size: 15px; }
+    .pagehead { flex-direction: column; align-items: start; padding: var(--s4) var(--s5); }
+    .filters { flex-wrap: wrap; }
+    .work { grid-template-columns: 1fr; }
+    .queue { border-right: 0; border-bottom: 2px solid var(--ink); }
+    .detail { grid-template-columns: 1fr; padding: var(--s4) var(--s5); }
+    .history { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <a class="wordmark" href="#">Bio<b>Ciclo</b><small>Consola del equipo</small></a>
+    <nav aria-label="Consola">
+      <a href="#" aria-current="page"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="13" rx="1"/><circle cx="12" cy="11.5" r="3"/></svg>Revisión<span class="count">3</span></a>
+      <a href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8.5H4z"/></svg>Hogares<span class="count">30</span></a>
+      <a href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="1"/><path d="M9 8h6M9 12h6"/></svg>Dispositivo</a>
+      <a href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9M10 19V5M15 19v-7M20 19v-4"/></svg>Datos y fases</a>
+    </nav>
+    <div class="phase">
+      <span class="muted">Piloto</span>
+      <strong>Fase B · semana 2 de 3</strong>
+      <span class="muted">Los hogares ven kg y puntos</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <p class="narrow-note">En el celular, los voluntarios usan <a href="operador-movil.html">la vista de visitas</a>.</p>
+    <div class="device" role="status">
+      <span class="dot">Dispositivo en línea</span>
+      <span>Última entrega hace 6 min</span>
+      <span class="meter">Bolsa válida <i><b style="width:64%"></b></i> 64 %</span>
+      <span class="meter high">Bolsa inválida <i><b style="width:88%"></b></i> 88 %</span>
+      <span class="warn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/></svg>Vaciar bolsa inválida hoy</span>
+    </div>
+
+    <div class="pagehead">
+      <div>
+        <h1>Entregas para revisar</h1>
+        <p>La cámara marcó posible material ajeno. Mirá la foto y decidí.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filtrar">
+        <button aria-pressed="true">Pendientes (3)</button>
+        <button aria-pressed="false">Revisadas hoy (5)</button>
+        <button aria-pressed="false">Muestra al azar (2)</button>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="queue">
+        <ol>
+          <li><a href="#" aria-current="true"><span class="hh">7° A</span><span class="kg">0,9 kg</span><span class="meta">Jueves 1, 9:31 · <span class="age-old">hace 2 días</span></span><span class="why">plástico 71 %</span></a></li>
+          <li><a href="#"><span class="hh">2° C</span><span class="kg">1,4 kg</span><span class="meta">Jueves 1, 20:14 · hace 1 día</span><span class="why">vidrio 54 %</span></a></li>
+          <li><a href="#"><span class="hh">PB B</span><span class="kg">0,4 kg</span><span class="meta">Viernes 2, 8:50 · hace 3 h</span><span class="why">plástico 62 %</span></a></li>
+        </ol>
+        <p class="done">Las más viejas primero. El hogar ve «En revisión» hasta que decidas.</p>
+      </div>
+
+      <div class="detail">
+        <div>
+          <figure class="photo" style="margin:0">
+            <div class="slot"><span>Foto de la bandeja tomada por la cámara</span><small>En la app real aparece acá la foto de la entrega. Todavía no hay fotos: llegan en la fase A.</small></div>
+            <div class="box"><span>¿plástico? 71 %</span></div>
+            <figcaption><span>Cámara del edificio · 1/4, 9:31:08</span><span>Recuadro: dónde vio plástico la IA</span></figcaption>
+          </figure>
+          <div class="photo-tools"><a href="#">Ver más grande</a><a href="#">Foto antes de la caída</a><a href="#">Ocultar recuadro</a></div>
+        </div>
+
+        <div class="facts">
+          <h2>7° A · 0,9 kg</h2>
+          <dl>
+            <dt>Fecha</dt><dd>Jueves 1 de abril, 9:31</dd>
+            <dt>Peso (P1 − P2)</dt><dd>0,92 − 0,02 kg</dd>
+            <dt>Fue a la bolsa</dt><dd>Inválida</dd>
+            <dt>Modelo</dt><dd>v1.0 · 16 mar</dd>
+          </dl>
+          <div class="verdict">
+            <strong>La IA ve posible plástico</strong>
+            <span class="conf">Confianza <i><b style="width:71%"></b></i> 71 %</span>
+          </div>
+          <div class="decide">
+            <button class="btn restore" type="button">Estaba bien: sumar los kg <kbd>A</kbd></button>
+            <button class="btn secondary" type="button">Tenía material ajeno <kbd>R</kbd></button>
+            <textarea aria-label="Nota opcional" placeholder="Nota opcional (por ejemplo: era una cáscara de cebolla)"></textarea>
+            <p class="why-note">Queda registrado quién decidió y cuándo. Siguiente: <kbd style="font:700 12px var(--sans);border:1.5px solid;padding:1px 5px">→</kbd></p>
+          </div>
+        </div>
+
+        <div class="history">
+          <h3>Últimas entregas de 7° A</h3>
+          <table>
+            <thead><tr><th>Fecha</th><th>Material</th><th class="r">Peso</th><th>Estado</th><th>Decidió</th></tr></thead>
+            <tbody>
+              <tr><td>Lun 29/3, 8:40</td><td>Orgánicos</td><td class="r">1,2 kg</td><td><span class="stamp">Registrada</span></td><td>—</td></tr>
+              <tr><td>Jue 25/3, 19:02</td><td>Orgánicos</td><td class="r">0,7 kg</td><td><span class="stamp">Restaurada</span></td><td>Federico · error de la IA (bolsa de papel)</td></tr>
+              <tr><td>Mar 23/3, 21:15</td><td>Aceite</td><td class="r">0,3 L</td><td><span class="stamp">Registrada</span></td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="synthetic">Maqueta: hogares, pesos y decisiones inventados.</p>
+  </div>
+</div>
+</body>
+</html>

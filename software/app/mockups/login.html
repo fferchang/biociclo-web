@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · BioCiclo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .page { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; }
+  main { display: grid; gap: var(--s7); padding: var(--s6) var(--s5) var(--s7); max-width: 1040px; width: 100%; margin: 0 auto; }
+  h1 { font-size: 40px; }
+  .lede { font-size: 20px; margin-top: var(--s3); max-width: 30ch; }
+  form { display: grid; gap: var(--s5); margin-top: var(--s6); }
+  .pw-row { position: relative; }
+  .pw-row .input { padding-right: 112px; }
+  .show {
+    position: absolute; right: 6px; top: 6px; bottom: 6px; min-width: 96px;
+    font: 700 17px var(--sans); color: var(--ink); background: transparent;
+    border: 2px solid var(--ink); border-radius: 4px; cursor: pointer;
+  }
+  .show:hover { background: var(--org-wash); border-color: var(--org); }
+  .remember { display: flex; gap: var(--s3); align-items: center; font-size: 18px; min-height: 44px; }
+  .remember input { width: 26px; height: 26px; accent-color: var(--ink); }
+  .help { border-top: 1px solid var(--rule); padding-top: var(--s4); display: grid; gap: var(--s2); }
+  .help h2 { font-size: 22px; }
+
+  /* The printed card the household got at the door */
+  .card-wrap { display: none; }
+  .card {
+    background: var(--bg); border: 2px solid var(--ink); padding: var(--s5) var(--s5) var(--s4);
+    width: 400px;
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: baseline; background: var(--org); color: #fff; margin: calc(-1 * var(--s5)) calc(-1 * var(--s5)) 0; padding: var(--s3) var(--s5); }
+  .card-top, .card-top * { color: #fff !important; }
+  .card-top .wordmark { font-size: 22px; }
+  .card dl { margin: var(--s4) 0 0; display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s4); align-items: baseline; }
+  .card dt { font-size: 15px; color: var(--ink-2); }
+  .card dd { margin: 0; font-weight: 700; font-size: 22px; }
+  .card dd.user { font-size: 30px; letter-spacing: 0.01em; }
+  .card dd.user mark { background: var(--review); outline: 3px solid var(--oil); outline-offset: 2px; color: inherit; padding: 0 4px; }
+  .card .foot { margin-top: var(--s4); padding-top: var(--s3); border-top: 2px solid var(--rule); font-size: 15px; color: var(--ink-2); }
+  .card-caption { margin-top: var(--s5); font-size: 18px; max-width: 34ch; }
+  .card-caption strong { color: var(--ink); }
+
+  footer { padding: var(--s4) var(--s5); border-top: 1px solid var(--rule); font-size: 15px; color: var(--ink-2); display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; }
+
+  @media (min-width: 900px) {
+    main { grid-template-columns: 1fr 440px; align-items: center; gap: var(--s8); padding-top: var(--s8); }
+    .card-wrap { display: block; order: 2; }
+    .form-col { max-width: 460px; }
+    h1 { font-size: 52px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <a class="wordmark" href="#">Bio<b>Ciclo</b></a>
+    <span class="masthead-meta">Edificio piloto · CABA</span>
+  </header>
+
+  <main>
+    <div class="card-wrap" aria-hidden="true">
+      <div class="card">
+        <div class="card-top"><span class="wordmark">Bio<b>Ciclo</b></span><span class="muted" style="font-size:15px">Tarjeta del hogar</span></div>
+        <dl>
+          <dt>Hogar</dt><dd>4° B</dd>
+          <dt>Usuario</dt><dd class="user"><mark>4B-Garcia</mark></dd>
+          <dt>Clave inicial</dt><dd>se la dimos en mano</dd>
+        </dl>
+        <p class="foot">Entrá en biociclo.com.ar · Ante cualquier duda, preguntale al equipo en la visita semanal.</p>
+      </div>
+      <p class="card-caption">Tu usuario está en la <strong>tarjeta que te dejamos</strong> cuando trajimos el balde.</p>
+    </div>
+
+    <div class="form-col">
+      <h1>Entrá para ver cómo le va a tu hogar</h1>
+      <p class="lede muted">Con el usuario y la clave de tu tarjeta. Queda abierto en este teléfono, así no la tenés que escribir de nuevo.</p>
+
+      <form action="hogar.html" method="get" novalidate>
+        <div class="field">
+          <label for="user">Usuario</label>
+          <input class="input" id="user" name="user" autocomplete="username" autocapitalize="none" spellcheck="false" value="4B-Garcia">
+          <span class="hint">Por ejemplo: 4B-Garcia</span>
+        </div>
+
+        <div class="field" id="pw-field">
+          <label for="pw">Clave</label>
+          <div class="pw-row">
+            <input class="input" id="pw" name="pw" type="password" autocomplete="current-password" value="pan-de-campo-7">
+            <button class="show" type="button" aria-controls="pw" aria-pressed="false">Mostrar</button>
+          </div>
+          <p class="error-text" id="pw-error" hidden>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+            <span>El usuario o la clave no coinciden. Revisá la tarjeta; las mayúsculas cuentan.</span>
+          </p>
+        </div>
+
+        <label class="remember"><input type="checkbox" checked> Mantener abierta en este teléfono</label>
+
+        <button class="btn block" type="submit">Entrar</button>
+      </form>
+
+      <section class="help" style="margin-top: var(--s6)">
+        <h2>¿Te olvidaste la clave?</h2>
+        <p>No pasa nada. Avisale al equipo en la próxima visita y te damos una nueva ahí mismo.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>Proyecto del Instituto Industrial Luis A. Huergo · Fondo Jóvenes en Acción Climática</span>
+    <a href="#">Cómo usamos tus datos</a>
+  </footer>
+</div>
+<script>
+  const btn = document.querySelector('.show'), pw = document.getElementById('pw');
+  btn.addEventListener('click', () => {
+    const on = pw.type === 'password';
+    pw.type = on ? 'text' : 'password';
+    btn.textContent = on ? 'Ocultar' : 'Mostrar';
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  if (new URLSearchParams(location.search).has('error')) {
+    document.getElementById('pw-field').classList.add('error');
+    document.getElementById('pw-error').hidden = false;
+  }
+</script>
+</body>
+</html>

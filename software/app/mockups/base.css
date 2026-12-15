@@ -1,0 +1,145 @@
+/* BioCiclo mock-ups — shared tokens and components.
+   World (style C, chosen 14 Dec 2026): public signage. White ground, black type,
+   flat colour signs: green for organics, amber for used oil. One typeface,
+   Atkinson Hyperlegible, drawn for readers with low vision.
+   Household side: white. Team side: pale grey-green, so the two never get confused. */
+
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap");
+
+:root {
+  --ink: #111111;
+  --ink-2: #4b4b4b;           /* secondary text, 8.9:1 on white */
+  --rule: #d6d6d6;
+  --rule-strong: #111111;
+  --bg: #ffffff;
+  --bg-2: #f2f2f2;            /* bands, tab bars, quiet panels */
+  --team: #eef2f0;            /* team side ground */
+  --team-2: #dfe6e2;
+
+  --org: #00704a;             /* organics sign green; also the one accent */
+  --org-wash: #e8f3ee;
+  --oil: #e8a317;             /* used-oil sign amber; ink text on it */
+  --oil-wash: #fdf3dc;
+  --review: #fff3cd;          /* "en revisión" highlight */
+  --alert: #c8102e;           /* real problems only */
+  --alert-wash: #fdecee;
+
+  /* Old token names kept as aliases so page CSS keeps working */
+  --canary: var(--bg);
+  --canary-deep: var(--bg-2);
+  --celeste: var(--team);
+  --celeste-deep: var(--team-2);
+  --stamp: var(--org);
+  --stamp-wash: var(--org-wash);
+  --ok: var(--org);
+  --paper: var(--bg);
+
+  --serif: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --tap: 56px;
+  --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 19px;
+  line-height: 1.5;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+::selection { background: var(--org); color: #fff; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--oil); }
+a { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { color: var(--org); }
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.12; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+p { margin: 0; }
+.num { font-weight: 700; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.01em; }
+.muted { color: var(--ink-2); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Masthead: a sign header, heavy black rule underneath */
+.masthead {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
+  padding: var(--s4) var(--s5);
+  border-bottom: 4px solid var(--ink);
+  background: var(--bg);
+}
+.wordmark { font-weight: 700; font-size: 24px; letter-spacing: -0.01em; text-decoration: none; display: inline-flex; align-items: center; }
+.wordmark::before { content: ""; width: 14px; height: 22px; background: linear-gradient(var(--org) 0 50%, var(--oil) 50% 100%); flex: none; margin-right: 8px; }
+.wordmark b { font-weight: 700; color: var(--ink); }
+.masthead-meta { font-size: 16px; color: var(--ink-2); text-align: right; }
+
+/* Buttons: black, big, softly rounded like a sign panel */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: var(--tap); padding: 0 var(--s5);
+  font: 700 19px/1 var(--sans); color: #fff; background: var(--ink);
+  border: 2px solid var(--ink); border-radius: var(--radius); cursor: pointer; text-decoration: none;
+  transition: background 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
+}
+.btn:hover { background: var(--org); border-color: var(--org); color: #fff; }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.btn.secondary { background: var(--bg); color: var(--ink); }
+.btn.secondary:hover { background: var(--org-wash); color: var(--ink); border-color: var(--org); }
+.btn.block { width: 100%; }
+.btn kbd { font: 700 13px/1 var(--sans); border: 1.5px solid currentColor; border-radius: 3px; padding: 3px 6px; opacity: 0.8; }
+
+/* Fields */
+.field { display: grid; gap: var(--s2); }
+.field label { font-weight: 700; font-size: 19px; }
+.field .hint { font-size: 16px; color: var(--ink-2); }
+.input {
+  min-height: var(--tap); width: 100%; padding: 0 var(--s4);
+  font: 400 20px var(--sans); color: var(--ink);
+  background: var(--bg); border: 2px solid var(--ink); border-radius: var(--radius);
+}
+.input:focus { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 6px var(--oil); }
+.field.error .input { border-color: var(--alert); border-width: 3px; }
+.field .error-text { display: flex; gap: var(--s2); color: var(--alert); font-weight: 700; font-size: 17px; }
+
+/* Status marks: word + check or highlight, never colour alone */
+.stamp {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 0; border: 0; color: var(--org);
+  font: 700 16px/1.2 var(--sans); white-space: nowrap; background: none;
+}
+.stamp.pending { color: var(--ink); background: var(--review); padding: 2px 8px; border-radius: 3px; }
+.stamp.flag { color: #fff; background: var(--alert); padding: 2px 8px; border-radius: 3px; }
+.stamp svg { width: 16px; height: 16px; flex: none; }
+
+/* Rules and sections */
+.rule { border: 0; border-top: 2px solid var(--rule); margin: 0; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); padding-bottom: var(--s2); border-bottom: 2px solid var(--ink); }
+.section-head h2 { font-size: 24px; }
+.section-head a { white-space: nowrap; }
+
+/* Lists of deliveries */
+.ledger { list-style: none; margin: 0; padding: 0; }
+.ledger li { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s4); padding: var(--s3) 0; border-bottom: 2px solid var(--rule); align-items: center; }
+.ledger .what { font-weight: 700; font-size: 19px; }
+.ledger .when { font-size: 16px; color: var(--ink-2); }
+.ledger .amount { font-weight: 700; font-size: 22px; text-align: right; }
+.ledger .status { grid-column: 1 / -1; }
+
+/* Material signs: the flat colour panels from public signage */
+.sign { display: grid; grid-template-columns: 72px 1fr; align-items: stretch; min-height: 84px; color: #fff; background: var(--org); border-radius: var(--radius); overflow: hidden; }
+.sign.oil { background: var(--oil); color: var(--ink); }
+.sign .pict { display: grid; place-items: center; background: rgb(0 0 0 / 0.16); }
+.sign .pict svg { width: 40px; height: 40px; stroke: currentColor; fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.sign .txt { padding: 10px 16px; display: grid; align-content: center; }
+.sign .txt small { font-size: 15px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.sign .txt strong { font-size: 34px; line-height: 1.05; }
+
+/* Synthetic-data label */
+.synthetic { font-size: 14px; color: var(--ink-2); font-style: italic; }
+
+/* Icons */
+.ico { width: 22px; height: 22px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BioCiclo · Cuatro estilos para comparar</title>
+<style>
+  body { margin: 0; background: #f2f2f0; color: #161616; font: 16px/1.5 system-ui, sans-serif; }
+  header { padding: 20px 28px 8px; }
+  h1 { font-size: 22px; margin: 0; }
+  header p { margin: 4px 0 0; color: #555; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(300px, 1fr)); gap: 18px; padding: 16px 28px 32px; overflow-x: auto; }
+  .col h2 { font-size: 17px; margin: 0 0 2px; }
+  .col p { margin: 0 0 8px; font-size: 14px; color: #555; min-height: 3em; }
+  .col a { font-size: 14px; }
+  .frame { width: 100%; height: 1500px; border: 1px solid #c9c9c4; background: #fff; overflow: hidden; position: relative; }
+  .frame iframe { width: 400px; height: 1875px; border: 0; transform: scale(var(--k, 0.8)); transform-origin: 0 0; position: absolute; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cuatro estilos para comparar</h1>
+  <p>El mismo contenido en cada uno: la pantalla del hogar en el celular y, debajo, el comienzo de la página para el jurado. Abrí cada uno para verlo a tamaño real.</p>
+</header>
+<div class="grid">
+  <div class="col"><h2>A · La máquina</h2><p>Acero, tipografía industrial, cintas de rotuladora para los estados.</p><div class="frame"><iframe src="a-maquina.html" title="Estilo A"></iframe></div><a href="a-maquina.html">Abrir A</a></div>
+  <div class="col"><h2>B · El ticket</h2><p>Cada semana es un comprobante impreso por la máquina.</p><div class="frame"><iframe src="b-ticket.html" title="Estilo B"></iframe></div><a href="b-ticket.html">Abrir B</a></div>
+  <div class="col"><h2>C · Señalética</h2><p>Carteles de color plano y pictogramas; la letra más legible.</p><div class="frame"><iframe src="c-senaletica.html" title="Estilo C"></iframe></div><a href="c-senaletica.html">Abrir C</a></div>
+  <div class="col"><h2>D · App moderna</h2><p>Blanco, un verde, mucho aire; el edificio como 30 departamentos.</p><div class="frame"><iframe src="d-moderna.html" title="Estilo D"></iframe></div><a href="d-moderna.html">Abrir D</a></div>
+</div>
+<script>
+  // Fit each 400px-wide phone into its column.
+  const fit = () => document.querySelectorAll('.frame').forEach(f => { const k = f.clientWidth / 400; f.style.setProperty('--k', k.toFixed(3)); f.style.height = Math.round(1875 * k) + 'px'; });
+  addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

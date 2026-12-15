@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulá una entrega · BioCiclo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* The simulator drives the real v20 model (hardware/robot/mechanical/3d/device-model.html):
+     the model draws, this page explains in plain Spanish. */
+  html, body { height: 100%; }
+  body { display: grid; grid-template-rows: auto 1fr; }
+  html.embed body { grid-template-rows: 1fr; }
+  html.embed .masthead { display: none; }
+
+  .sim { display: grid; grid-template-columns: minmax(0, 1fr) 400px; min-height: 0; }
+
+  /* 3D stage */
+  .stage { position: relative; min-height: 420px; background: var(--team); }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .views { position: absolute; left: var(--s3); right: var(--s3); top: var(--s3); display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; pointer-events: none; }
+  .views > * { pointer-events: auto; }
+  .views select { min-height: 44px; font: 700 16px var(--sans); color: var(--ink); background: var(--bg); border: 2px solid var(--ink); border-radius: var(--radius); padding: 0 var(--s3); }
+  .tool { min-width: 44px; min-height: 44px; display: grid; place-items: center; background: var(--bg); border: 2px solid var(--ink); border-radius: var(--radius); cursor: pointer; color: var(--ink); }
+  .tool:hover { background: var(--org-wash); }
+  .tool[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .tool .ico { width: 22px; height: 22px; }
+  .views .spacer { flex: 1; }
+  .caption { position: absolute; left: var(--s3); right: var(--s3); bottom: var(--s3); background: var(--bg); border: 2px solid var(--ink); border-radius: var(--radius); padding: var(--s3) var(--s4); display: flex; gap: var(--s3); align-items: baseline; font-size: 17px; }
+  .caption b { white-space: nowrap; color: var(--org); }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; color: var(--ink-2); }
+
+  /* Guide panel */
+  .panel { border-left: 4px solid var(--ink); background: var(--bg); overflow: auto; padding: var(--s5); display: grid; gap: var(--s6); align-content: start; }
+  .panel h1 { font-size: 30px; }
+  .panel .lede { color: var(--ink-2); margin-top: 4px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s3); }
+  legend { font-weight: 700; font-size: 19px; padding: 0; margin-bottom: var(--s3); }
+  .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+  .kind { position: relative; }
+  .kind input { position: absolute; opacity: 0; }
+  .kind span { display: grid; gap: var(--s2); justify-items: start; padding: var(--s4); min-height: 118px; border-radius: var(--radius); background: var(--org); color: #fff; font-weight: 700; font-size: 19px; cursor: pointer; border: 3px solid transparent; }
+  .kind.oil span { background: var(--oil); color: var(--ink); }
+  .kind span svg { width: 40px; height: 40px; stroke: currentColor; fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .kind input:checked + span { border-color: var(--ink); box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--ink); }
+  .kind .chosen { display: none; font-size: 14px; font-weight: 700; background: var(--bg); color: var(--ink); padding: 2px 8px; border-radius: 3px; }
+  .kind input:checked + span .chosen { display: inline-flex; align-items: center; gap: 4px; }
+  .kind .chosen svg { width: 14px; height: 14px; stroke-width: 3; }
+  .kind input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--oil); }
+  .opts { display: grid; gap: var(--s2); }
+  .opt { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: 0 var(--s4); border: 2px solid #8a8a8a; border-radius: var(--radius); cursor: pointer; font-size: 18px; }
+  .opt input { width: 24px; height: 24px; accent-color: var(--ink); flex: none; }
+  .opt:has(input:checked) { border-color: var(--ink); background: var(--bg-2); }
+  .opt small { display: block; font-size: 15px; color: var(--ink-2); }
+
+  /* Running */
+  .now { display: grid; gap: var(--s3); }
+  .now .what { font-size: 16px; color: var(--ink-2); }
+  .meter { display: grid; gap: 4px; }
+  .meter .segs { display: grid; gap: 3px; }
+  .meter .segs i { height: 10px; background: #e4e4e4; border-radius: 2px; }
+  .meter .segs i.done { background: var(--org); }
+  .meter .segs i.cur { background: var(--ink); }
+  .meter span { font-size: 15px; color: var(--ink-2); }
+  .now h2 { font-size: 26px; }
+  .now p { font-size: 18px; }
+  .measure { font-size: 16px; background: var(--bg-2); border-radius: var(--radius); padding: var(--s3) var(--s4); }
+  .measure b { display: block; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: s; }
+  .list li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr; gap: var(--s2); font-size: 16px; color: var(--ink-2); padding: 3px 0; }
+  .list li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: #e4e4e4; color: var(--ink); }
+  .list li.done { color: var(--ink); }
+  .list li.done::before { background: var(--org); color: #fff; }
+  .list li.cur { color: var(--ink); font-weight: 700; }
+  .list li.cur::before { background: var(--ink); color: #fff; }
+
+  /* Result */
+  .result { display: grid; gap: var(--s3); padding: var(--s4); border-radius: var(--radius); border: 2px solid var(--org); background: var(--org-wash); }
+  .result.review { border-color: var(--oil); background: var(--review); }
+  .result .seal { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--org); color: #fff; }
+  .result.review .seal { background: var(--oil); color: var(--ink); }
+  .result .seal svg { width: 30px; height: 30px; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .result h2 { font-size: 26px; }
+  .actions { display: grid; gap: var(--s2); }
+
+  /* Explore */
+  .explore { border-top: 2px solid var(--rule); padding-top: var(--s5); display: grid; gap: var(--s4); }
+  .explore h2 { font-size: 22px; }
+  .parts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+  .parts button, .apart button { min-height: 48px; text-align: left; padding: var(--s2) var(--s3); font: 700 16px var(--sans); color: var(--ink); background: var(--bg); border: 2px solid #8a8a8a; border-radius: var(--radius); cursor: pointer; }
+  .parts button:hover, .apart button:hover { border-color: var(--ink); }
+  .parts button[aria-pressed="true"], .apart button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .apart { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .apart button { text-align: center; }
+  .row { display: flex; align-items: center; gap: var(--s3); min-height: 48px; font-size: 18px; cursor: pointer; }
+  .row input { width: 24px; height: 24px; accent-color: var(--ink); }
+  .help { font-size: 15px; color: var(--ink-2); }
+  .explore.locked .parts, .explore.locked .apart { opacity: 0.5; pointer-events: none; }
+  .kind em { font-style: normal; }
+
+  @media (max-width: 900px) {
+    body { display: block; }
+    .sim { grid-template-columns: 1fr; }
+    .stage { height: 62vh; min-height: 360px; }
+    .panel { border-left: 0; border-top: 4px solid var(--ink); overflow: visible; }
+    .caption { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <a class="wordmark" href="index.html">Bio<b>Ciclo</b></a>
+  <span class="masthead-meta">Simulador · modelo 3D versión 20</span>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-leaf" viewBox="0 0 48 48"><path d="M10 38C10 20 22 10 40 10c0 18-10 30-28 28M10 38l14-14"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 48 48"><path d="M24 6c8 11 13 18 13 25a13 13 0 0 1-26 0c0-7 5-14 13-25z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M5.5 15a7.5 7.5 0 1 0 1.8-7.8L4 10"/></symbol>
+</svg>
+
+<main class="sim">
+  <section class="stage" aria-label="Modelo 3D de la máquina">
+    <p class="loading" id="loading">Cargando el modelo 3D…</p>
+    <iframe id="model" src="../../../hardware/robot/mechanical/3d/device-model.html" title="Modelo 3D de BioCiclo, versión 20" tabindex="-1"></iframe>
+    <div class="views">
+      <label class="visually-hidden" for="view">Mirar la máquina desde</label>
+      <select id="view">
+        <option value="iso">Vista general</option>
+        <option value="front">De frente</option>
+        <option value="side">De costado</option>
+        <option value="back">Desde atrás (mecanismo)</option>
+        <option value="top">Lo que ve la cámara</option>
+        <option value="oil">Estación de aceite</option>
+        <option value="elec">Electrónica</option>
+      </select>
+      <span class="spacer"></span>
+      <button class="tool" id="inside" aria-pressed="true" title="Ver el interior"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><span class="visually-hidden">Ver el interior</span></button>
+      <button class="tool" id="zoomOut" title="Alejar"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg><span class="visually-hidden">Alejar</span></button>
+      <button class="tool" id="zoomIn" title="Acercar"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span class="visually-hidden">Acercar</span></button>
+      <button class="tool" id="home" title="Volver a la vista inicial"><svg class="ico" aria-hidden="true"><use href="#i-reset"/></svg><span class="visually-hidden">Volver a la vista inicial</span></button>
+    </div>
+    <p class="caption"><b id="capTag">Listo</b><span id="capText">Arrastrá para girar la máquina. Con la rueda del mouse o dos dedos, acercás.</span></p>
+  </section>
+
+  <aside class="panel">
+    <!-- 1. Choose -->
+    <section id="choose">
+      <h1>Simulá una entrega</h1>
+      <p class="lede">Elegí qué traés y mirá cómo la máquina lo pesa y lo revisa. Cada entrega dura unos 20 segundos.</p>
+      <form id="form" style="display:grid;gap:var(--s5);margin-top:var(--s5)">
+        <fieldset>
+          <legend>¿Qué traés?</legend>
+          <div class="kinds">
+            <label class="kind"><input type="radio" name="kind" value="org" checked><span><svg aria-hidden="true"><use href="#i-leaf"/></svg>Restos de comida<em class="chosen"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Elegido</em></span></label>
+            <label class="kind oil"><input type="radio" name="kind" value="oil"><span><svg aria-hidden="true"><use href="#i-drop"/></svg>Aceite usado<em class="chosen"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Elegido</em></span></label>
+          </div>
+        </fieldset>
+        <fieldset id="cond-org">
+          <legend>¿Cómo vienen?</legend>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="org" value="ok" checked><span>Bien separados<small>Solo restos de comida</small></span></label>
+            <label class="opt"><input type="radio" name="org" value="bad"><span>Con un plástico mezclado<small>Por ejemplo, una bolsita</small></span></label>
+          </div>
+        </fieldset>
+        <fieldset id="cond-oil" hidden>
+          <legend>¿Cómo viene?</legend>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="oil" value="ok" checked><span>Solo aceite<small>Frío, en una botella de 1 L</small></span></label>
+            <label class="opt"><input type="radio" name="oil" value="bad"><span>Con agua mezclada<small>Por ejemplo, de lavar la sartén</small></span></label>
+          </div>
+        </fieldset>
+        <button class="btn block" id="start" type="submit">Empezar la entrega</button>
+      </form>
+    </section>
+
+    <!-- 2. Watch -->
+    <section id="watch" hidden>
+      <div class="now">
+        <span class="what" id="nowWhat"></span>
+        <div class="meter"><div class="segs" id="segs"></div><span id="nowCount"></span></div>
+        <h2 id="nowTitle" aria-live="polite"></h2>
+        <p id="nowText"></p>
+        <p class="measure" id="nowMeasure" hidden><b>Lo que mide la máquina</b><span></span></p>
+      </div>
+      <ol class="list" id="list" style="margin-top:var(--s5)"></ol>
+    </section>
+
+    <!-- 3. Result -->
+    <section id="done" hidden>
+      <div class="result" id="result">
+        <span class="seal"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
+        <h2 id="resTitle" tabindex="-1"></h2>
+        <p id="resText"></p>
+      </div>
+      <div class="actions" style="margin-top:var(--s4)">
+        <button class="btn block" id="other" type="button"></button>
+        <button class="btn secondary block" id="again" type="button">Elegir otra entrega</button>
+      </div>
+    </section>
+
+    <!-- Explore -->
+    <section class="explore" aria-labelledby="t-explore">
+      <h2 id="t-explore">Recorré la máquina</h2>
+      <p class="help" id="lockNote" hidden>Esperá a que termine la entrega para recorrerla.</p>
+      <div class="parts" role="group" aria-label="Partes">
+        <button type="button" data-part="top">Cámara con IA</button>
+        <button type="button" data-part="front">Bandeja con balanza</button>
+        <button type="button" data-part="back">Compuerta y motor</button>
+        <button type="button" data-part="oil">Estación de aceite</button>
+        <button type="button" data-part="elec">Electrónica</button>
+        <button type="button" data-part="side">Depósitos</button>
+      </div>
+      <div>
+        <p style="font-weight:700;margin-bottom:var(--s2)">Desarmarla</p>
+        <div class="apart" role="group" aria-label="Desarmar la máquina">
+          <button type="button" data-apart="0" aria-pressed="true">Armada</button>
+          <button type="button" data-apart="50">4 módulos</button>
+          <button type="button" data-apart="100">Piezas</button>
+        </div>
+        <p class="help" style="margin-top:var(--s2)">Se separa a mano, sin herramientas, para llevarla y limpiarla.</p>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<script>
+  if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
+
+  /* Plain-Spanish script for each step the model narrates. The model keeps its own English
+     engineering notes; we show the numbers it measured under "Lo que mide la máquina". */
+  const ORG = [
+    ['Mostrás el código QR del balde a la cámara', 'Así la máquina sabe de qué hogar es la entrega. No hace falta celular.'],
+    ['Volcás los restos en la bandeja', 'La bandeja es de acero inoxidable y mide 50 × 50 cm.'],
+    ['Apretás «Listo»', 'La cámara se fija que no haya manos sobre la bandeja antes de seguir.'],
+    ['La balanza pesa y la cámara saca una foto', 'Espera a que el peso quede quieto para no medir de más.'],
+    null, // depends on the verdict
+    ['Se abre la compuerta', 'Un motor abre la bandeja por el medio y todo cae al depósito que corresponde.'],
+    ['Se cierra la compuerta', 'Un sensor confirma que cerró bien.'],
+    null,
+  ];
+  const ORG5 = { ok: ['La IA no encuentra plástico', 'La compuerta de abajo apunta al depósito de restos limpios, los que sirven para biogás.'],
+                 bad: ['La IA encuentra plástico', 'La compuerta de abajo queda apuntando al depósito de restos con material ajeno.'] };
+  const ORG8 = { ok: ['Entrega registrada', 'Pesa lo que quedó pegado en la bandeja y lo descuenta. El hogar suma puntos.'],
+                 bad: ['Entrega en revisión', 'Se registra el peso, pero los puntos esperan a que alguien del equipo mire la foto.'] };
+  const OIL = [
+    ['Mostrás la etiqueta de la botella', 'El QR dice de qué hogar es y que es una botella estándar de 1 litro.'],
+    ['Ponés la botella parada en el soporte', 'El soporte está sobre una balanza.'],
+    ['La balanza pesa el aceite', 'Al peso total le resta lo que pesa la botella vacía.'],
+    null,
+    ['Dejás caer la botella por la ranura', 'Va a un cajón que el equipo vacía y lleva a reciclar.'],
+    null,
+  ];
+  const OIL4 = { ok: ['El sensor no encuentra agua', 'Unos electrodos miden a través del plástico, en la base, donde se juntaría el agua.'],
+                 bad: ['El sensor encuentra agua', 'El agua se va al fondo de la botella; los electrodos de la base la detectan.'] };
+  const OIL6 = { ok: ['Entrega registrada', 'Se anotan los mililitros de aceite y el hogar suma puntos.'],
+                 bad: ['Entrega en revisión', 'Se anota, pero sin puntos hasta que el equipo la revise: con agua no sirve para biodiésel.'] };
+
+  /* Pull the measured numbers out of the model's English note. */
+  function measured(tag, en) {
+    const n = (en.match(/\d+[.,]\d+|\d+/g) || []).map(x => x.replace('.', ','));
+    if (/^4\/8$/.test(tag)) return `Peso estable: ${n[1]} kg. Foto tomada.`;
+    if (/^8\/8$/.test(tag)) return `Quedó pegado en la bandeja: ${n[1]} kg. Entrega: ${n[2]} kg.`;
+    if (/^3\/6$/.test(tag)) return `${n[0]} kg en total − ${n[1]} kg de botella = ${n[2]} kg de aceite (unos ${n[3]} ml).`;
+    if (/^4\/6$/.test(tag)) return /water layer/.test(en) ? 'Capacitancia alta en la base: hay una capa de agua.' : 'Capacitancia baja en la base: solo aceite.';
+    if (/^6\/6$/.test(tag)) return `${n[0]} ml anotados.`;
+    return '';
+  }
+
+  const $ = id => document.getElementById(id);
+  const frame = $('model');
+  let W = null, D = null, plan = null, busy = false;
+
+  function caption(tag, text) { $('capTag').textContent = tag; $('capText').textContent = text; }
+
+  frame.addEventListener('load', () => {
+    try {
+      W = frame.contentWindow; D = frame.contentDocument;
+      const s = D.createElement('style');
+      s.textContent = `
+        html, body { margin: 0 !important; height: 100% !important; overflow: hidden !important; }
+        .wrap { max-width: none !important; padding: 0 !important; height: 100%; }
+        .wrap > header, .panel, .presets, .status { display: none !important; }
+        .bench { display: block !important; margin: 0 !important; height: 100%; }
+        .view { position: relative !important; top: 0 !important; height: 100vh !important; min-height: 0 !important; border: 0 !important; border-radius: 0 !important; }
+        :root, :root[data-theme] { --viewport: #eef2f0 !important; --muted: #4b4b4b !important; --accent: #00704a !important; color-scheme: light !important; }`;
+      D.head.appendChild(s);
+      D.documentElement.setAttribute('data-theme', 'light');
+      W.dispatchEvent(new Event('resize'));
+      $('loading').hidden = true;
+      // Listen to the model's narration (its status line).
+      const tagEl = D.getElementById('stepTag'), textEl = D.getElementById('stepText');
+      let lastSeen = '';
+      new MutationObserver(() => {
+        const key = tagEl.textContent + '|' + textEl.textContent;
+        if (key === lastSeen) return;
+        lastSeen = key; onStep(tagEl.textContent, textEl.textContent);
+      }).observe(textEl, { childList: true, characterData: true, subtree: true });
+    } catch (e) {
+      caption('Aviso', 'Abrí esta página desde el servidor del repositorio para que el modelo funcione.');
+    }
+  });
+
+  function onStep(tag, en) {
+    if (tag === 'Modules') return caption('Desarmada', 'La base queda; el cabezal se levanta de 4 pernos guía, el mástil de la cámara y la torre de aceite se desenganchan.');
+    if (tag === 'Cartridges') return caption('En piezas', 'Las tapas, el revestimiento, el motor, los depósitos y el cajón de electrónica salen a mano, sin herramientas.');
+    const m = tag.match(/^(\d)\/(\d)$/);
+    if (!m || !plan) return;
+    const i = +m[1] - 1, total = +m[2];
+    const cond = plan.cond;
+    let step = plan.kind === 'org' ? ORG[i] : OIL[i];
+    if (plan.kind === 'org' && i === 4) step = ORG5[cond];
+    if (plan.kind === 'org' && i === 7) step = ORG8[cond];
+    if (plan.kind === 'oil' && i === 3) step = OIL4[cond];
+    if (plan.kind === 'oil' && i === 5) step = OIL6[cond];
+    $('nowCount').textContent = `Paso ${i + 1} de ${total}`;
+    $('nowTitle').textContent = step[0];
+    $('nowText').textContent = step[1];
+    const meas = measured(tag, en);
+    $('nowMeasure').hidden = !meas; $('nowMeasure').querySelector('span').textContent = meas;
+    [...$('segs').children].forEach((s, k) => s.className = k < i ? 'done' : k === i ? 'cur' : '');
+    [...$('list').children].forEach((li, k) => li.className = k < i ? 'done' : k === i ? 'cur' : '');
+    caption(`Paso ${i + 1}/${total}`, step[0]);
+    if (i === total - 1) { plan.last = { step, meas }; }
+  }
+
+  function lock(on) {
+    document.querySelector('.explore').classList.toggle('locked', on);
+    $('lockNote').hidden = !on;
+    document.querySelectorAll('.parts button, .apart button').forEach(b => b.disabled = on);
+  }
+  function setPanel(which) { ['choose', 'watch', 'done'].forEach(id => $(id).hidden = id !== which); }
+
+  // Choosing
+  document.querySelectorAll('input[name="kind"]').forEach(r => r.addEventListener('change', () => {
+    const oil = $('form').kind.value === 'oil';
+    $('cond-org').hidden = oil; $('cond-oil').hidden = !oil;
+  }));
+
+  function startRun(kind, cond) {
+    if (!D || busy) return;
+    busy = true;
+    plan = { kind, cond };
+    const steps = kind === 'org'
+      ? ORG.map((s, i) => s || (i === 4 ? ORG5[cond] : ORG8[cond]))
+      : OIL.map((s, i) => s || (i === 3 ? OIL4[cond] : OIL6[cond]));
+    $('nowWhat').textContent = kind === 'org'
+      ? (cond === 'ok' ? 'Restos de comida, bien separados' : 'Restos de comida con un plástico')
+      : (cond === 'ok' ? 'Aceite usado, solo aceite' : 'Aceite usado con agua');
+    $('segs').style.gridTemplateColumns = `repeat(${steps.length}, 1fr)`;
+    $('segs').innerHTML = steps.map(() => '<i></i>').join('');
+    $('list').innerHTML = steps.map(s => `<li>${s[0]}</li>`).join('');
+    $('nowCount').textContent = 'Preparando…'; $('nowTitle').textContent = ''; $('nowText').textContent = ''; $('nowMeasure').hidden = true;
+    setPanel('watch');
+    setApart(0);
+    lock(true);
+    if (matchMedia('(max-width: 900px)').matches) document.querySelector('.stage').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const id = kind === 'org' ? (cond === 'ok' ? 'vClean' : 'vPlastic') : (cond === 'ok' ? 'oOk' : 'oWater');
+    D.getElementById(id).checked = true;
+    const btn = D.getElementById(kind === 'org' ? 'run' : 'runOil');
+    btn.click();
+    // The model shows "Running…" on its button until the cycle is over.
+    const t = setInterval(() => {
+      if (btn.textContent === 'Running…') return;
+      clearInterval(t); busy = false; lock(false); finish();
+    }, 300);
+  }
+
+  function finish() {
+    const ok = plan.cond === 'ok', last = plan.last || { step: ['Entrega terminada', ''], meas: '' };
+    $('result').className = 'result' + (ok ? '' : ' review');
+    $('result').querySelector('use').setAttribute('href', ok ? '#i-check' : '#i-clock');
+    $('resTitle').textContent = last.step[0];
+    $('resText').textContent = last.step[1] + (last.meas ? ' ' + last.meas : '');
+    $('other').textContent = plan.kind === 'org'
+      ? (ok ? 'Probar con un plástico mezclado' : 'Probar bien separados')
+      : (ok ? 'Probar con agua mezclada' : 'Probar solo con aceite');
+    setPanel('done');
+    $('resTitle').focus({ preventScroll: true });
+    caption('Listo', ok ? 'Entrega registrada.' : 'Entrega en revisión: el equipo mira la foto o la botella.');
+  }
+
+  $('form').addEventListener('submit', e => { e.preventDefault(); const f = e.target; startRun(f.kind.value, f.kind.value === 'org' ? f.org.value : f.oil.value); });
+  $('other').addEventListener('click', () => startRun(plan.kind, plan.cond === 'ok' ? 'bad' : 'ok'));
+  $('again').addEventListener('click', () => { setPanel('choose'); caption('Listo', 'Elegí otra entrega.'); });
+
+  // Views, zoom, inside
+  // The model keeps its functions private, so drive it through its own (hidden) controls.
+  function goView(v) { const b = D && D.querySelector(`[data-view="${v}"]`); if (b) b.click(); }
+  $('view').addEventListener('change', e => goView(e.target.value));
+  $('home').addEventListener('click', () => { $('view').value = 'iso'; goView('iso'); });
+  function zoom(dir) {
+    const c = D && D.querySelector('.view canvas'); if (!c) return;
+    const r = c.getBoundingClientRect();
+    for (let k = 0; k < 3; k++) c.dispatchEvent(new W.WheelEvent('wheel', { deltaY: dir * 100, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true }));
+  }
+  $('zoomIn').addEventListener('click', () => zoom(-1));
+  $('zoomOut').addEventListener('click', () => zoom(1));
+  $('inside').addEventListener('click', e => {
+    if (!D) return;
+    const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    const x = D.getElementById('xray'); x.checked = on; x.dispatchEvent(new Event('change'));
+    caption(on ? 'Interior' : 'Exterior', on ? 'La carcasa se ve transparente para mirar adentro.' : 'Así se ve cerrada.');
+  });
+
+  // Parts: each one is a camera view plus a one-line explanation
+  const PARTS = {
+    top: ['Cámara con IA', 'Mira la bandeja desde arriba, lee el QR y saca la foto que revisa la IA.'],
+    front: ['Bandeja con balanza', 'Bandeja de acero inoxidable sobre cuatro celdas de carga: pesa cada entrega.'],
+    back: ['Compuerta y motor', 'Un motor lineal y unas palancas abren la bandeja por el medio, como una trampa.'],
+    oil: ['Estación de aceite', 'Soporte con balanza para la botella, sensor de agua en la base y ranura hacia el cajón.'],
+    elec: ['Electrónica', 'Dos cajones: uno con la alimentación y otro con la placa que controla todo.'],
+    side: ['Depósitos', 'Abajo hay dos depósitos: restos limpios y restos con material ajeno.'],
+  };
+  document.querySelectorAll('[data-part]').forEach(b => b.addEventListener('click', () => {
+    if (busy) return;
+    document.querySelectorAll('[data-part]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    setApart(0);
+    const v = b.dataset.part, [t, d] = PARTS[v];
+    if ([...$('view').options].some(o => o.value === v)) $('view').value = v;
+    goView(v); caption(t, d);
+  }));
+
+  // Take apart
+  function setApart(v) {
+    document.querySelectorAll('[data-apart]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.apart === v)));
+    const s = D && D.getElementById('explode'); if (!s) return;
+    if (+s.value === v) return;
+    s.value = v; s.dispatchEvent(new W.Event('input', { bubbles: true }));
+    if (v === 0) { goView('iso'); caption('Armada', 'Así queda en el edificio.'); }
+  }
+  document.querySelectorAll('[data-apart]').forEach(b => b.addEventListener('click', () => { if (!busy) setApart(+b.dataset.apart); }));
+</script>
+</body>
+</html>

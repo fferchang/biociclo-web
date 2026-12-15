@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estilo B · El ticket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --counter: #2d3a36; --paper: #fbfbf7; --ink: #1a1a1a; --ink-2: #5b5b57; --green: #2f7d4f; --mark: #c2410c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--counter); color: var(--ink); font: 400 18px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+  .note { font-size: 13px; color: #b9c4bf; text-align: center; padding: 8px; }
+  .mono { font-family: "IBM Plex Mono", monospace; }
+
+  .app { max-width: 400px; margin: 0 auto; padding: 0 16px 32px; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; color: #fff; padding: 14px 4px 18px; }
+  .top b { font-size: 22px; letter-spacing: -0.01em; }
+  .top span { color: #b9c4bf; font-size: 15px; }
+  .hello { color: #fff; font-size: 26px; font-weight: 700; line-height: 1.2; margin: 0 4px 18px; }
+  .hello em { font-style: normal; color: #9fe0b6; }
+
+  /* The receipt, with torn top and bottom edges */
+  .ticket { background: var(--paper); padding: 22px 20px 26px; font-family: "IBM Plex Mono", monospace; font-size: 16px; position: relative;
+    -webkit-mask: radial-gradient(circle 6px at 50% 0, #0000 98%, #000) 0 0 / 16px 51% repeat-x, radial-gradient(circle 6px at 50% 100%, #0000 98%, #000) 0 100% / 16px 51% repeat-x;
+            mask: radial-gradient(circle 6px at 50% 0, #0000 98%, #000) 0 0 / 16px 51% repeat-x, radial-gradient(circle 6px at 50% 100%, #0000 98%, #000) 0 100% / 16px 51% repeat-x; }
+  .ticket .head { text-align: center; line-height: 1.35; }
+  .ticket .head b { font-size: 18px; letter-spacing: 0.1em; }
+  .cut { border: 0; border-top: 2px dashed #9a9a94; margin: 14px 0; }
+  .line { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+  .line small { color: var(--ink-2); font-size: 13px; display: block; }
+  .ok { color: var(--green); font-weight: 700; }
+  .rev { color: var(--mark); font-weight: 700; }
+  .total { font-size: 26px; font-weight: 700; }
+  .barcode { height: 34px; margin-top: 16px; background: linear-gradient(90deg, var(--ink) 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 9px, var(--ink) 9px 12px, transparent 12px 13px, var(--ink) 13px 14px, transparent 14px 18px) 0 0 / 18px 100%; opacity: 0.85; }
+
+  .goal { background: var(--paper); margin-top: 18px; padding: 16px 20px; }
+  .goal h2 { font-size: 17px; margin: 0 0 4px; }
+  .meter { display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px; margin: 10px 0 6px; }
+  .meter i { height: 22px; background: #dcdcd6; }
+  .meter i.on { background: var(--ink); }
+  .meter i.you { background: var(--green); }
+  .goal p { margin: 0; font-size: 15px; color: var(--ink-2); }
+  .btn { display: block; width: 100%; min-height: 56px; margin-top: 18px; background: #9fe0b6; color: var(--ink); border: 0; font: 700 18px "IBM Plex Sans", sans-serif; }
+
+  /* Landing hero */
+  .hero { max-width: 1080px; margin: 40px auto 0; padding: 0 24px 40px; display: grid; gap: 28px; color: #fff; }
+  @media (min-width: 900px) { .hero { grid-template-columns: 1.1fr 1fr; align-items: center; } }
+  .hero .kicker { font: 600 14px "IBM Plex Mono", monospace; color: #9fe0b6; letter-spacing: 0.06em; }
+  .hero h1 { font-size: clamp(34px, 4.2vw, 54px); line-height: 1.06; letter-spacing: -0.02em; margin: 10px 0 14px; }
+  .hero p { margin: 0; max-width: 46ch; color: #d4ddd9; }
+  .hero figure { margin: 0; background: var(--paper); padding: 12px; }
+  .hero img { display: block; width: 100%; height: auto; }
+  .hero figcaption { font: 400 13px "IBM Plex Mono", monospace; color: var(--ink-2); padding-top: 8px; }
+</style>
+</head>
+<body>
+<p class="note">Muestra de estilo B · El ticket · datos inventados</p>
+
+<div class="app">
+  <div class="top"><b>BioCiclo</b><span>4° B · Los García</span></div>
+  <p class="hello">Esta semana separaron <em>2,8 kg</em> de orgánicos y una botella de aceite.</p>
+
+  <section class="ticket" aria-label="Comprobante de la semana">
+    <div class="head"><b>BIOCICLO</b><br>EDIFICIO PILOTO · 4° B<br>SEMANA 29/03 – 04/04</div>
+    <hr class="cut">
+    <div class="line"><span>ORGÁNICOS<small>lun 29 · 08:12</small></span><span>1,10 kg <span class="ok">✓</span></span></div>
+    <div class="line"><span>ACEITE<small>mar 30 · 19:40</small></span><span>0,30 L <span class="ok">✓</span></span></div>
+    <div class="line"><span>ORGÁNICOS<small>mié 31 · 20:05</small></span><span>0,80 kg <span class="ok">✓</span></span></div>
+    <div class="line"><span>ORGÁNICOS<small>jue 01 · 09:31</small></span><span>0,90 kg <span class="rev">REV</span></span></div>
+    <hr class="cut">
+    <div class="line"><span>TOTAL SEMANA</span><span class="total">2,80 kg</span></div>
+    <div class="line"><span>PUNTOS</span><span>+29 · total 164</span></div>
+    <div class="line"><span>HOGAR TÍPICO</span><span>2,10 kg</span></div>
+    <div class="barcode" aria-hidden="true"></div>
+  </section>
+
+  <section class="goal">
+    <h2>Meta del edificio: 214 de 360 kg</h2>
+    <div class="meter" aria-hidden="true">
+      <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="you"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <p>Cada cuadrito es un hogar. El verde es el tuyo.</p>
+  </section>
+  <button class="btn">Ver todas mis entregas</button>
+</div>
+
+<section class="hero">
+  <div>
+    <div class="kicker">PROTOTIPO v20 · PILOTO MARZO 2027</div>
+    <h1>Medimos lo que cada hogar separa.</h1>
+    <p>Una máquina en el edificio pesa, fotografía y revisa cada entrega de restos de comida y aceite usado, y le da un comprobante a cada hogar.</p>
+  </div>
+  <figure><img src="../assets/maquina-v20.png" alt="Modelo 3D de la máquina BioCiclo v20"><figcaption>MODELO 3D v20 · 26/11/2026</figcaption></figure>
+</section>
+</body>
+</html>
